@@ -72,6 +72,7 @@ function extractChapter(chapter: EpubChapter, bookKey: string): ManuscriptChapte
       startOffset,
       endOffset,
       text,
+      tagName: element.tagName.toLocaleLowerCase(),
       source: {
         sourceType: 'manuscript',
         bookKey,

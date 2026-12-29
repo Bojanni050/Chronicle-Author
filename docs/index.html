@@ -71,7 +71,7 @@
           },
           "featureList": [
             "Optional AI, Disabled by Default. Deterministic Editorial Tools and Opt-In On-Device Semantic Search",
-            "Evidence-Linked Story Check, Manuscript Search and Codex Review",
+            "Evidence-Linked Story Check, Deterministic Threads Review, Manuscript Search and Codex Review",
             "Typewriter Zen Mode with Vertical Eye-Level Centering, Spotlight Dimming & Ghost HUD",
             "Version Snapshots & Git-Style Diff Studio with 1-Click Paragraph & Word-Level Restore",
             "Interactive Cast Presence Heatmap Matrix for Chapter-by-Chapter Character Tracking",
@@ -1966,8 +1966,10 @@
           <div class="faq-answer">
             <p>
               <strong>AI is optional and disabled by default.</strong> The Editorial desk provides deterministic
-              Story Check, manuscript search, and codex review. Semantic search requires an explicit download of an
-              on-device multilingual E5 embedding model. No cloud AI provider or generative ghostwriter is configured
+              Story Check, deterministic Threads review, manuscript search, and codex review. Threads identifies
+              review candidates for open promises and character absences; it is not a generative language-model review.
+              Semantic search requires an explicit download of an on-device multilingual E5 embedding model.
+              No cloud AI provider or generative ghostwriter is configured
               in this release. Model files are fetched from Hugging Face only after opt-in; manuscript text is not
               included, and derived embeddings remain in local storage. Kokoro voice synthesis also remains optional
               and on-device.

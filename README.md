@@ -45,9 +45,9 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 
 ### 🛡️ Local-First Storage & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, no trackers, and has no remote database.
-* **Optional AI, Disabled by Default**: The Editorial desk offers deterministic Story Check, manuscript search, and codex review. Semantic search requires a separate explicit download of an on-device multilingual E5 model (q8, approximately 135 MB).
+* **Optional AI, Disabled by Default**: The Editorial desk offers deterministic Story Check, Threads review, manuscript search, and codex review. Semantic search requires a separate explicit download of an on-device multilingual E5 model (q8, approximately 135 MB). Threads uses local lexical signals, not a generative language-model review.
 * **No Cloud AI Provider in This Release**: Model files are fetched from Hugging Face only after opt-in; manuscript text is not included. Derived embeddings stay in local IndexedDB and are never included in `.chronicle` files or publication exports.
-* **Review Before Changes**: Analysis and suggestions never rewrite manuscript prose automatically. Codex entries and timeline events are added only after explicit acceptance.
+* **Review Before Changes**: Analysis and suggestions never rewrite manuscript prose automatically. Codex entries and timeline events are added only after explicit acceptance. Thread comments require a separate action and an exact source match; only comment highlight markup is added, never generated prose.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
 
@@ -68,6 +68,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 
 ### 🧭 Optional Editorial Desk
 * **Story Check**: Deterministic, evidence-linked review of explicit attribute conflicts, shared aliases, and possible timeline overlaps. Findings are review candidates, not automatic corrections.
+* **Threads**: Local candidates for explicit promise/setup language without a later matching payoff and configurable consecutive-chapter character absences. Every finding cites its sources; dismissing is non-destructive and comment creation is explicit and duplicate-safe.
 * **Manuscript Search**: Exact lexical search plus optional hybrid semantic ranking using a pinned multilingual E5 ONNX model via WebGPU/WASM. Every result links to its source passage.
 * **Codex Review**: Extractive character, location, alias, and timeline-event candidates with per-item accept/reject controls.
 * **Local Derived Data**: Embeddings remain in local IndexedDB. Reports and pending suggestions are session-only unless you explicitly accept them into the project.
@@ -173,7 +174,7 @@ npm run build
 npm run lint
 ```
 
-With the dev server running, `npm run verify:assistant` also exercises the editor workflow in Chrome, including the explicit semantic-model opt-in. Set `CHROME_PATH` to use a different Chrome/Edge executable, or `SKIP_MODEL_DOWNLOAD=1` for the deterministic-only workflow.
+With the dev server running, `npm run verify:assistant` also exercises the editor workflow in Chrome, including Threads evidence, dismissal, duplicate-safe comment/highlight creation, source navigation, and the explicit semantic-model opt-in. Set `CHROME_PATH` to use a different Chrome/Edge executable, or `SKIP_MODEL_DOWNLOAD=1` for the deterministic-only workflow.
 
 ---
 

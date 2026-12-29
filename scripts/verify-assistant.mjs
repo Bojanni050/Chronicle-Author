@@ -38,6 +38,14 @@ async function openEditorialDesk() {
   await page.locator('.assistant-panel').waitFor();
 }
 
+async function currentChapterCommentCount() {
+  const button = page.getByRole('button', { name: /Comments/ }).first();
+  await button.waitFor();
+  const text = await button.innerText();
+  const match = text.match(/(\d+)\s*$/);
+  return match ? Number(match[1]) : 0;
+}
+
 try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1200);
@@ -67,6 +75,75 @@ try {
   summary.storyEmpty = await page.getByText('No issues found with the enabled deterministic rules.', { exact: true }).isVisible().catch(() => false);
   assert(summary.storyIssues > 0 || summary.storyEmpty, 'Story Check should return a report or an explicit empty state');
 
+  await page.getByTestId('threads-tab').click();
+  await page.locator('#assistant-absence-threshold').fill('1');
+  await page.getByTestId('run-threads').click();
+  await page.getByTestId('thread-finding').first().waitFor({ timeout: 15000 });
+  summary.threadFindings = await page.getByTestId('thread-finding').count();
+  assert(summary.threadFindings > 0, 'Threads should return an evidence-backed candidate for the sample manuscript');
+
+  const commentCountBeforeDismiss = await currentChapterCommentCount();
+  const editorHtmlBeforeDismiss = await page.locator('.wysiwyg-content').innerHTML();
+  await page.getByTestId('thread-finding').first().getByTestId('dismiss-thread').click();
+  summary.threadAfterDismiss = await page.getByTestId('thread-finding').count();
+  assert.equal(summary.threadAfterDismiss, summary.threadFindings - 1);
+  assert.equal(await page.locator('.wysiwyg-content').innerHTML(), editorHtmlBeforeDismiss, 'Dismissing a thread must not mutate chapter HTML');
+  assert.equal(await currentChapterCommentCount(), commentCountBeforeDismiss, 'Dismissing a thread must not create a comment');
+
+  await page.getByTestId('run-threads').click();
+  await page.getByTestId('thread-finding').first().waitFor({ timeout: 15000 });
+  const threadCard = page.getByTestId('thread-finding').first();
+  const editorHtmlBeforeThreadSource = await page.locator('.wysiwyg-content').innerHTML();
+  const editorTextBeforeThreadSource = await page.locator('.wysiwyg-content')
+    .evaluate(element => (element.textContent || '').replace(/\s+/g, ' ').trim());
+  await threadCard.locator('.assistant-source-link').first().click();
+  await page.waitForTimeout(650);
+  summary.threadSourceOverlays = await page.locator('.assistant-source-range-overlay').count();
+  assert(summary.threadSourceOverlays > 0, 'Thread source navigation should show a temporary overlay');
+  assert.equal(await page.locator('.wysiwyg-content').innerHTML(), editorHtmlBeforeThreadSource, 'Thread source navigation must not mutate chapter HTML');
+
+  const commentCountBeforeCreate = await currentChapterCommentCount();
+  await page.getByTestId('make-thread-comment').first().click();
+  await page.waitForTimeout(500);
+  summary.threadCommentCreated = (await page.getByTestId('make-thread-comment').first().innerText()).includes('Comment created');
+  assert(summary.threadCommentCreated, 'The explicit thread action should create a comment');
+  assert.equal(
+    await page.locator('.wysiwyg-content').evaluate(element => (element.textContent || '').replace(/\s+/g, ' ').trim()),
+    editorTextBeforeThreadSource,
+    'Creating a thread comment must preserve readable manuscript text'
+  );
+  summary.threadHighlightCount = await page.locator('mark[data-comment-id^="assistant-thread-"]').count();
+  assert(summary.threadHighlightCount > 0, 'The explicit comment action should create a source highlight');
+  const commentCountAfterCreate = await currentChapterCommentCount();
+  assert.equal(commentCountAfterCreate, commentCountBeforeCreate + 1, 'Exactly one Chronicle comment should be added');
+  summary.threadCommentCount = commentCountAfterCreate;
+
+  await page.getByTestId('run-threads').click();
+  await page.getByTestId('thread-finding').first().waitFor({ timeout: 15000 });
+  const duplicateButton = page.getByTestId('make-thread-comment').first();
+  assert(await duplicateButton.isDisabled(), 'An existing thread comment should disable duplicate creation');
+  await duplicateButton.evaluate(button => {
+    button.disabled = false;
+    button.click();
+  });
+  await page.waitForTimeout(350);
+  assert.equal(await currentChapterCommentCount(), commentCountAfterCreate, 'A repeated action must not duplicate the comment');
+  summary.duplicateCommentPrevented = true;
+
+  await page.getByRole('button', { name: /Comments/ }).first().click();
+  await page.locator('.comments-sidebar-drawer').waitFor();
+  summary.threadCommentVisible = (await page.locator('.comment-card').allTextContents())
+    .some(text => text.includes('Review possible character absence'));
+  assert(summary.threadCommentVisible, 'The created note should be visible in the existing Comments sidebar');
+  const latestComment = page.locator('.comment-card').last();
+  await latestComment.getByTitle('Jump to Highlight', { exact: true }).click();
+  await page.waitForTimeout(120);
+  summary.threadJumpWorks = await page.locator('mark[data-comment-id^="assistant-thread-"]').first()
+    .evaluate(mark => mark.classList.contains('comment-highlight-pulse'));
+  assert(summary.threadJumpWorks, 'The created comment should jump to its highlight');
+  await page.locator('.comments-sidebar-drawer').getByRole('button', { name: 'Close', exact: true }).click();
+  await openEditorialDesk();
+
   await page.getByRole('tab', { name: /Codex/ }).click();
   await page.getByRole('button', { name: 'Find codex suggestions', exact: true }).click();
   await page.waitForTimeout(1200);
@@ -88,6 +165,7 @@ try {
     }
   }
 
+  await page.waitForTimeout(1900);
   summary.overlaysAfterWorkflow = await page.locator('.assistant-source-range-overlay').count();
   assert.equal(summary.overlaysAfterWorkflow, 0, 'Temporary source overlays should be removed after the workflow');
   await page.screenshot({ path: 'C:/Users/bojan/AppData/Local/Temp/chronicle-assistant-panel.png', fullPage: true });
@@ -106,6 +184,9 @@ try {
   await page.getByRole('tab', { name: /Codex/ }).click();
   summary.suggestionsAfterReenable = await page.locator('.assistant-suggestion-card').count();
   assert.equal(summary.suggestionsAfterReenable, 0, 'Disabling AI must clear codex suggestions');
+  await page.getByTestId('threads-tab').click();
+  summary.threadsAfterReenable = await page.getByTestId('thread-finding').count();
+  assert.equal(summary.threadsAfterReenable, 0, 'Disabling AI must clear thread findings');
   await page.getByRole('tab', { name: /Search/ }).click();
 
   if (!skipModelDownload) {

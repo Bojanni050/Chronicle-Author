@@ -70,6 +70,8 @@ export interface ManuscriptBlock {
   startOffset: number;
   endOffset: number;
   text: string;
+  /** Lowercase source tag, when available, for narrative-only analyses. */
+  tagName?: string;
   source: SourceRef;
 }
 
@@ -128,6 +130,44 @@ export interface StoryIssue {
   title: string;
   description: string;
   evidence: SourceRef[];
+}
+
+export type StoryThreadKind = 'open-promise' | 'character-absence';
+
+export interface StoryThreadCommentTarget {
+  chapterId: string;
+  selectedText: string;
+  suggestedComment: string;
+  source: SourceRef;
+}
+
+/**
+ * A review candidate, not an editorial fact. The fingerprint lets the UI
+ * distinguish current results from results produced for an older manuscript.
+ */
+export interface StoryThreadFinding {
+  id: string;
+  kind: StoryThreadKind;
+  rulePackVersion: string;
+  bookKey: string;
+  manuscriptFingerprint: string;
+  confidence: 'low' | 'medium' | 'high';
+  title: string;
+  description: string;
+  evidence: SourceRef[];
+  commentTarget: StoryThreadCommentTarget;
+}
+
+export interface StoryThreadAnalysis {
+  bookKey: string;
+  manuscriptFingerprint: string;
+  rulePackVersion: string;
+  findings: StoryThreadFinding[];
+}
+
+export interface StoryThreadAnalysisOptions {
+  /** Number of consecutive chapters without a unique name/alias match. */
+  absenceChapterThreshold?: number;
 }
 
 interface CodexSuggestionBase {

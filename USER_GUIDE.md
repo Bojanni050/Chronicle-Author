@@ -25,7 +25,7 @@ This handbook details how to navigate the studio, customize your writing environ
 
 ### Local-First Architecture & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, has no trackers, and maintains no remote database.
-* **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search requires a separate explicit download of an on-device multilingual E5 model.
+* **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search requires a separate explicit download of an on-device multilingual E5 model. Threads uses deterministic lexical signals, not a generative language-model review.
 * **No Cloud AI Provider in This Release**: The first semantic-model download contacts Hugging Face for model files only. Manuscript text is not included, and derived embeddings remain in local IndexedDB rather than project files or exports.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
@@ -294,6 +294,11 @@ Open **Editorial desk** from the editor toolbar. The first screen explains the p
 
 ### Story Check
 Run the deterministic rules to review possible eye-color conflicts, shared names or aliases, and overlapping timeline events. Each finding includes its rule version, confidence, and supporting manuscript, codex, or timeline evidence. Dismissing a finding only hides it for the current session; it does not modify the project.
+
+### Threads
+Choose **Analyze story threads** to review two conservative, deterministic candidate types: explicit promise/setup language without a later matching payoff, and codex characters with a configurable number of consecutive narrative chapters without a unique name or alias match. Chapter headings and shared aliases are not treated as proof of presence. This is not a full AI understanding of plot or character arcs.
+
+Every candidate has a confidence level and supporting source passages. **Dismiss** only hides the candidate for the session and never changes the book. To save a note, edit it and choose **Make comment**. Chronicle requires an exact, unambiguous source match, then uses the normal comment action to add the note and highlight without changing the readable prose. Deterministic comment IDs prevent duplicate creation.
 
 ### Codex Review
 Generate extractive candidates for characters, locations, aliases, and timeline events. Edit the proposed fields, then explicitly **Accept** or **Reject** each item. Rejecting never changes the book. Accepting uses the normal character, location, or timeline actions and is saved with the project.

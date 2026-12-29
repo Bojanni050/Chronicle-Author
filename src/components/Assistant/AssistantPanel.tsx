@@ -5,6 +5,7 @@ import {
   Download,
   ExternalLink,
   FileSearch,
+  GitBranch,
   Loader2,
   RefreshCw,
   Search,
@@ -24,6 +25,8 @@ import type {
   ManuscriptSnapshot,
   SourceRef,
   StoryIssue,
+  StoryThreadAnalysis,
+  StoryThreadFinding,
 } from '../../types/assistant';
 import {
   loadAssistantSettings,
@@ -33,6 +36,12 @@ import { createManuscriptSnapshot } from '../../services/assistant/manuscriptSna
 import { searchManuscript } from '../../services/assistant/searchService';
 import { runStoryCheck } from '../../services/assistant/storyCheckService';
 import { createCodexSuggestions } from '../../services/assistant/codexSuggestionService';
+import {
+  createStoryThreadCommentId,
+  DEFAULT_ABSENCE_CHAPTER_THRESHOLD,
+  runStoryThreadAnalysis,
+} from '../../services/assistant/storyThreadService';
+import { createThreadCommentChapterContent } from '../../services/assistant/threadCommentService';
 import { searchWithLocalEmbeddings } from '../../services/assistant/semanticSearchService';
 import {
   deleteLocalEmbeddingModelCache,
@@ -47,6 +56,7 @@ import {
   CodexAcceptanceValues,
   CodexSuggestionReview,
 } from './CodexSuggestionReview';
+import { StoryThreadReview } from './StoryThreadReview';
 import './AssistantPanel.css';
 
 interface AssistantPanelProps {
@@ -55,7 +65,39 @@ interface AssistantPanelProps {
   onNavigateSource: (source: SourceRef) => void;
 }
 
-type AssistantTab = 'search' | 'story' | 'codex';
+type AssistantTab = 'search' | 'story' | 'threads' | 'codex';
+
+interface AssistantInputRevision {
+  bookKey: string;
+  manuscriptFingerprint: string;
+  characters: unknown;
+  locations: unknown;
+  timelines: unknown;
+}
+
+function createInputRevision(book: EpubBook | null): AssistantInputRevision | null {
+  if (!book) return null;
+  const snapshot = createManuscriptSnapshot(book);
+  return {
+    bookKey: snapshot.bookKey,
+    manuscriptFingerprint: snapshot.fingerprint,
+    characters: book.writerData?.characters,
+    locations: book.writerData?.locations,
+    timelines: book.writerData?.timelines,
+  };
+}
+
+function inputRevisionsEqual(
+  left: AssistantInputRevision | null,
+  right: AssistantInputRevision | null
+): boolean {
+  if (!left || !right) return left === right;
+  return left.bookKey === right.bookKey
+    && left.manuscriptFingerprint === right.manuscriptFingerprint
+    && left.characters === right.characters
+    && left.locations === right.locations
+    && left.timelines === right.timelines;
+}
 
 const splitAliases = (value?: string) => (value || '')
   .split(/[,;\n]/)
@@ -71,7 +113,9 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
     characters,
     locations,
     timelines,
+    comments,
     showNotification,
+    addComment,
     addCharacter,
     updateCharacter,
     addLocation,
@@ -99,34 +143,65 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [codexError, setCodexError] = useState('');
   const [dismissedSuggestionIds, setDismissedSuggestionIds] = useState<Set<string>>(new Set());
+  const [threadAnalysis, setThreadAnalysis] = useState<StoryThreadAnalysis | null>(null);
+  const [hasThreadRun, setHasThreadRun] = useState(false);
+  const [isAnalyzingThreads, setIsAnalyzingThreads] = useState(false);
+  const [threadError, setThreadError] = useState('');
+  const [threadResultsStale, setThreadResultsStale] = useState(false);
+  const [dismissedThreadIds, setDismissedThreadIds] = useState<Set<string>>(new Set());
+  const [absenceThreshold, setAbsenceThreshold] = useState(DEFAULT_ABSENCE_CHAPTER_THRESHOLD);
+  const [threadCommentError, setThreadCommentError] = useState('');
   const [resultsStale, setResultsStale] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const snapshotRef = useRef<{ book: EpubBook; snapshot: ManuscriptSnapshot } | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
   const modelAbortRef = useRef<AbortController | null>(null);
+  const threadRunRef = useRef(0);
+  const threadCommentIdsRef = useRef<Set<string>>(new Set());
+  const previousInputRevisionRef = useRef<AssistantInputRevision | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      threadRunRef.current += 1;
       searchAbortRef.current?.abort();
       modelAbortRef.current?.abort();
     };
   }, []);
 
   useEffect(() => {
+    const nextRevision = createInputRevision(book);
+    if (inputRevisionsEqual(previousInputRevisionRef.current, nextRevision)) return;
+    previousInputRevisionRef.current = nextRevision;
+    threadRunRef.current += 1;
     snapshotRef.current = null;
     searchAbortRef.current?.abort();
+    threadCommentIdsRef.current.clear();
     setSearchResults([]);
     setHasSearched(false);
     setIssues([]);
     setHasStoryRun(false);
+    setThreadAnalysis(null);
+    setHasThreadRun(false);
+    setThreadResultsStale(true);
+    setThreadError('');
+    setThreadCommentError('');
+    setDismissedThreadIds(new Set());
     setResultsStale(true);
     setIsSearching(false);
+    setIsAnalyzingThreads(false);
     setSearchProgress(null);
   }, [book]);
+
+  useEffect(() => {
+    const existingIds = new Set(comments.map(comment => comment.id));
+    threadCommentIdsRef.current.forEach(id => {
+      if (!existingIds.has(id)) threadCommentIdsRef.current.delete(id);
+    });
+  }, [comments]);
 
   const persistSettings = useCallback((next: AssistantSettings) => {
     const saved = saveAssistantSettings(next);
@@ -148,6 +223,7 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
   };
 
   const handleDisable = async () => {
+    threadRunRef.current += 1;
     searchAbortRef.current?.abort();
     modelAbortRef.current?.abort();
     await unloadLocalEmbeddingModel();
@@ -161,6 +237,13 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
     setSuggestions([]);
     setHasSuggestionRun(false);
     setDismissedSuggestionIds(new Set());
+    setThreadAnalysis(null);
+    setHasThreadRun(false);
+    setDismissedThreadIds(new Set());
+    setThreadResultsStale(false);
+    setThreadError('');
+    setThreadCommentError('');
+    threadCommentIdsRef.current.clear();
     setSearchError('');
     setStoryError('');
     setCodexError('');
@@ -168,6 +251,7 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
     setIsSearching(false);
     setIsChecking(false);
     setIsSuggesting(false);
+    setIsAnalyzingThreads(false);
     setResultsStale(false);
     setEngineStatus({ state: 'idle', progress: 0 });
     showNotification('info', t('disabledNotice'));
@@ -292,6 +376,93 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
     }
   };
 
+  const handleRunThreads = async () => {
+    if (!book) return;
+    const snapshot = ensureSnapshot();
+    if (!snapshot) return;
+    const runId = ++threadRunRef.current;
+    setIsAnalyzingThreads(true);
+    setHasThreadRun(false);
+    setThreadError('');
+    setThreadCommentError('');
+    setThreadResultsStale(false);
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    try {
+      const result = runStoryThreadAnalysis(book, snapshot, {
+        absenceChapterThreshold: absenceThreshold,
+      });
+      if (!mountedRef.current || runId !== threadRunRef.current) return;
+      setThreadAnalysis(result);
+      setHasThreadRun(true);
+      setDismissedThreadIds(new Set());
+    } catch (error) {
+      if (mountedRef.current && runId === threadRunRef.current) {
+        setThreadError(error instanceof Error ? error.message : String(error));
+      }
+    } finally {
+      if (mountedRef.current && runId === threadRunRef.current) {
+        setIsAnalyzingThreads(false);
+      }
+    }
+  };
+
+  const handleCreateThreadComment = (finding: StoryThreadFinding, commentText: string) => {
+    const note = commentText.trim();
+    const commentId = createStoryThreadCommentId(finding);
+    if (!note) {
+      setThreadCommentError(t('threadCommentError'));
+      return;
+    }
+
+    const currentSnapshot = ensureSnapshot();
+    if (!currentSnapshot
+      || currentSnapshot.bookKey !== finding.bookKey
+      || currentSnapshot.fingerprint !== finding.manuscriptFingerprint
+      || !currentSnapshot.chapters.some(chapter => chapter.id === finding.commentTarget.chapterId)) {
+      setThreadResultsStale(true);
+      setThreadCommentError(t('manuscriptChanged'));
+      return;
+    }
+
+    if (threadCommentIdsRef.current.has(commentId) || comments.some(comment => comment.id === commentId)) {
+      threadCommentIdsRef.current.add(commentId);
+      setThreadCommentError(t('threadCommentExists'));
+      return;
+    }
+
+    const targetChapter = book?.chapters.find(chapter => chapter.id === finding.commentTarget.chapterId);
+    const newChapterContent = targetChapter
+      ? createThreadCommentChapterContent(
+          targetChapter.content,
+          finding.commentTarget,
+          commentId
+        )
+      : null;
+    if (!newChapterContent) {
+      setThreadCommentError(t('threadCommentSourceError'));
+      return;
+    }
+
+    threadCommentIdsRef.current.add(commentId);
+    try {
+      // The detached-DOM helper changes highlight markup only after an exact
+      // quote match. The existing action remains the sole book mutation path.
+      addComment(
+        finding.commentTarget.chapterId,
+        finding.commentTarget.selectedText,
+        note,
+        undefined,
+        commentId,
+        newChapterContent
+      );
+      setThreadCommentError('');
+    } catch {
+      threadCommentIdsRef.current.delete(commentId);
+      setThreadCommentError(t('threadCommentError'));
+    }
+  };
+
   const handleFindSuggestions = async () => {
     if (!book) return;
     const snapshot = ensureSnapshot();
@@ -366,6 +537,13 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
 
   const visibleIssues = issues.filter(issue => !dismissedIssueIds.has(issue.id));
   const visibleSuggestions = suggestions.filter(suggestion => !dismissedSuggestionIds.has(suggestion.id));
+  const threadFindings = threadAnalysis?.findings || [];
+  const visibleThreads = threadFindings.filter(finding => !dismissedThreadIds.has(finding.id));
+  const isThreadCommentCreated = (finding: StoryThreadFinding) => {
+    const commentId = createStoryThreadCommentId(finding);
+    return threadCommentIdsRef.current.has(commentId)
+      || comments.some(comment => comment.id === commentId);
+  };
   const modelLoaded = engineStatus.state === 'ready' || isLocalEmbeddingModelLoaded();
 
   return (
@@ -428,6 +606,18 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
               <BookOpenCheck size={14} />
               <span>{t('storyTab')}</span>
               {visibleIssues.length > 0 && <span className="assistant-tab-count">{visibleIssues.length}</span>}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'threads'}
+              className={activeTab === 'threads' ? 'active' : ''}
+              data-testid="threads-tab"
+              onClick={() => setActiveTab('threads')}
+            >
+              <GitBranch size={14} />
+              <span>{t('threadsTab')}</span>
+              {visibleThreads.length > 0 && <span className="assistant-tab-count">{visibleThreads.length}</span>}
             </button>
             <button
               type="button"
@@ -605,6 +795,68 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
                         </button>
                       </div>
                     </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {activeTab === 'threads' && (
+              <section className="assistant-tab-section">
+                <div className="assistant-section-intro">
+                  <p>{t('threadsIntro')}</p>
+                  <span>{t('threadsScopeNote')}</span>
+                  <div className="assistant-thread-controls">
+                    <label htmlFor="assistant-absence-threshold">
+                      <span>{t('absenceThreshold')}</span>
+                      <input
+                        id="assistant-absence-threshold"
+                        type="number"
+                        min={1}
+                        max={99}
+                        value={absenceThreshold}
+                        onChange={event => {
+                          setAbsenceThreshold(Math.min(99, Math.max(1, Number(event.target.value) || 1)));
+                          if (threadAnalysis) setThreadResultsStale(true);
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      data-testid="run-threads"
+                      onClick={handleRunThreads}
+                      disabled={isAnalyzingThreads}
+                    >
+                      {isAnalyzingThreads ? <Loader2 size={14} className="animate-spin" /> : <GitBranch size={14} />}
+                      <span>{isAnalyzingThreads ? t('running') : t('runThreads')}</span>
+                    </button>
+                  </div>
+                </div>
+                {threadResultsStale && threadAnalysis && (
+                  <div className="assistant-stale-warning">{t('manuscriptChanged')}</div>
+                )}
+                {threadError && <div className="assistant-error-message" role="alert">{threadError}</div>}
+                {threadCommentError && <div className="assistant-error-message" role="alert">{threadCommentError}</div>}
+                {!isAnalyzingThreads && hasThreadRun && threadFindings.length === 0 && (
+                  <div className="assistant-empty-state"><GitBranch size={22} /><p>{t('noThreads')}</p></div>
+                )}
+                {visibleThreads.length > 0 && (
+                  <div className="assistant-section-count">{t('threadsFound', { count: visibleThreads.length })}</div>
+                )}
+                <div className="assistant-results-list">
+                  {visibleThreads.map(finding => (
+                    <StoryThreadReview
+                      key={finding.id}
+                      finding={finding}
+                      stale={threadResultsStale}
+                      commentCreated={isThreadCommentCreated(finding)}
+                      onNavigate={onNavigateSource}
+                      onDismiss={id => {
+                        setDismissedThreadIds(current => new Set(current).add(id));
+                        setThreadCommentError('');
+                      }}
+                      onCreateComment={handleCreateThreadComment}
+                    />
                   ))}
                 </div>
               </section>
