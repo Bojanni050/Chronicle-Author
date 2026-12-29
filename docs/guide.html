@@ -439,6 +439,7 @@
           <li><a href="#ch9-reading-tts-covers" class="guide-nav-link"><span class="guide-nav-num">09</span> Reading, TTS &amp; Covers</a></li>
           <li><a href="#ch10-export-hub" class="guide-nav-link"><span class="guide-nav-num">10</span> Multi-Format Publishing</a></li>
           <li><a href="#ch11-shortcuts" class="guide-nav-link"><span class="guide-nav-num">11</span> Keyboard Shortcuts</a></li>
+          <li><a href="#ch12-editorial-desk" class="guide-nav-link"><span class="guide-nav-num">12</span> Editorial Desk</a></li>
         </ul>
       </nav>
     </aside>
@@ -466,7 +467,7 @@
         </div>
 
         <p class="guide-p">
-          Chronicle is an all-in-one authoring and publishing suite built exclusively for novelists, storytellers, and long-form prose writers. Unlike subscription cloud platforms, Chronicle is <strong>100% local-first</strong> and guarantees that your stories are never uploaded to remote servers or harvested for AI training models.
+          Chronicle is an all-in-one authoring and publishing suite for novelists, storytellers, and long-form prose writers. Projects use <strong>local-first, open file formats</strong>, with optional WebDAV sync to a server you choose. Editorial AI tools are optional and disabled by default. This release includes deterministic analysis and an opt-in on-device semantic model; no cloud AI provider is configured.
         </p>
 
         <div class="guide-grid-2">
@@ -1103,6 +1104,46 @@
         </div>
       </article>
 
+      <!-- Chapter 12: Optional Editorial Desk -->
+      <article id="ch12-editorial-desk" class="guide-chapter">
+        <div class="guide-chapter-header">
+          <span class="chapter-eyebrow">Chapter 12</span>
+          <h2 class="chapter-heading">Optional Editorial Desk</h2>
+          <span class="chapter-subhead">Evidence-linked search, Story Check, and codex review</span>
+        </div>
+
+        <p class="guide-p">
+          Open <strong>Editorial desk</strong> from the editor toolbar. AI tools are disabled by default. Enabling the deterministic tools downloads no model and transmits no manuscript text. No cloud AI provider or generative ghostwriter is configured in this release.
+        </p>
+
+        <div class="guide-grid-2">
+          <div class="guide-card">
+            <h3 class="guide-card-title">Manuscript Search</h3>
+            <p class="guide-card-desc">
+              Search with exact terms or a natural-language query. Results include excerpts and an Open source action with temporary highlighting. Relevance and manuscript-order sorting are available.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3 class="guide-card-title">Story Check</h3>
+            <p class="guide-card-desc">
+              Review deterministic candidates for explicit attribute conflicts, shared names or aliases, and timeline overlaps. Every finding includes its rule version, confidence, and supporting evidence. Dismissing only hides a finding for the current session.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3 class="guide-card-title">Codex Review</h3>
+            <p class="guide-card-desc">
+              Review extractive character, location, alias, and timeline-event candidates. Edit and explicitly accept or reject each item. Rejecting never changes the book; accepting uses the normal project actions.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3 class="guide-card-title">Optional Local Semantic Model</h3>
+            <p class="guide-card-desc">
+              Semantic search requires a separate explicit download of the pinned multilingual E5 q8 model, approximately 135 MB including the tokenizer. Hugging Face receives a model-file request only, not manuscript text. Inference uses WebGPU or WASM, and derived embeddings remain in local IndexedDB rather than project files or exports.
+            </p>
+          </div>
+        </div>
+      </article>
+
     </main>
   </div>
 
@@ -1128,6 +1169,7 @@
           <li><a href="guide.html#ch6-timeline-studio">Timelines Handbook</a></li>
           <li><a href="guide.html#ch7-cast-grid">Presence Grid</a></li>
           <li><a href="guide.html#ch11-shortcuts">Keyboard Shortcuts</a></li>
+          <li><a href="guide.html#ch12-editorial-desk">Editorial Desk</a></li>
         </ul>
       </div>
 
@@ -1143,7 +1185,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <p>&copy; 2026 Chronicle Studio. Open-source under the AGPLv3 License. Built exclusively for human writers.</p>
+      <p>&copy; 2026 Chronicle Studio. Open-source under the AGPLv3 License. Built for writers who stay in control of their words.</p>
     </div>
   </footer>
 

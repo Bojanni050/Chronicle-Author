@@ -28,8 +28,13 @@ import {
   MessageSquare,
   Eye,
   EyeOff,
+  Sparkles,
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/I18nContext';
+import { useAssistantTranslation } from '../../i18n/assistantTranslations';
+import type { SourceNavigationRequest } from '../../types/assistant';
+import { createManuscriptSnapshot } from '../../services/assistant/manuscriptSnapshotService';
+import { highlightManuscriptSource } from '../../services/assistant/sourceNavigator';
 import { SplitChapterModal } from './SplitChapterModal';
 import { TextColorPicker } from './TextColorPicker';
 import { scopeCssForContainer } from '../../services/epub/cssPresets';
@@ -400,7 +405,19 @@ function getFontFamily(font: ReaderFont): string {
   }
 }
 
-export const WysiwygEditor: React.FC = () => {
+interface WysiwygEditorProps {
+  isAssistantOpen: boolean;
+  onToggleAssistant: () => void;
+  assistantSourceRequest: SourceNavigationRequest | null;
+  onAssistantSourceHandled: () => void;
+}
+
+export const WysiwygEditor: React.FC<WysiwygEditorProps> = ({
+  isAssistantOpen,
+  onToggleAssistant,
+  assistantSourceRequest,
+  onAssistantSourceHandled,
+}) => {
   const {
     activeChapter,
     updateChapterContent,
@@ -421,6 +438,7 @@ export const WysiwygEditor: React.FC = () => {
     addComment,
     updateComment,
     deleteComment,
+    showNotification,
     minimalistMode,
     isZenMode,
     setZenMode,
@@ -433,8 +451,10 @@ export const WysiwygEditor: React.FC = () => {
     editorLayout,
   } = useEpub();
   const { t } = useTranslation();
+  const { t: tAssistant } = useAssistantTranslation();
 
   const editorRef = useRef<HTMLDivElement>(null);
+  const lastAssistantRequestRef = useRef<number | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [selectedText, setSelectedText] = useState<string>('');
   const [currentAlign, setCurrentAlign] = useState<'left' | 'center' | 'right' | 'justify'>('left');
@@ -600,6 +620,29 @@ export const WysiwygEditor: React.FC = () => {
       restoreCaretPosition(editorRef.current, savedCaret);
     }
   }, [activeChapter?.content, deselectImage]);
+
+  useEffect(() => {
+    const request = assistantSourceRequest;
+    if (!request || lastAssistantRequestRef.current === request.requestId) return;
+    if (!activeChapter || request.source.chapterId !== activeChapter.id) {
+      onAssistantSourceHandled();
+      return;
+    }
+
+    lastAssistantRequestRef.current = request.requestId;
+    const snapshot = book ? createManuscriptSnapshot(book) : null;
+    const chapter = snapshot?.chapters.find(item => item.id === activeChapter.id);
+    const highlighted = highlightManuscriptSource(editorRef.current, request.source, chapter);
+    onAssistantSourceHandled();
+    if (!highlighted) showNotification('info', tAssistant('sourceUnavailable'));
+  }, [
+    assistantSourceRequest,
+    activeChapter,
+    book,
+    onAssistantSourceHandled,
+    showNotification,
+    tAssistant,
+  ]);
 
   const lastActiveFocusBlockRef = useRef<HTMLElement | null>(null);
 
@@ -2582,6 +2625,24 @@ export const WysiwygEditor: React.FC = () => {
             </div>
 
             <div className="toolbar-separator" />
+
+            {/* Editorial Assistant Toggle Button */}
+            <button
+              data-sidebar-toggle="assistant"
+              className={`btn btn-secondary btn-sm ${isAssistantOpen ? 'active' : ''}`}
+              onClick={onToggleAssistant}
+              title={tAssistant('panelTitle')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                background: isAssistantOpen ? 'var(--accent-primary-glow)' : undefined,
+                borderColor: isAssistantOpen ? 'var(--accent-primary)' : undefined,
+              }}
+            >
+              <Sparkles size={14} />
+              <span>{tAssistant('panelTitle')}</span>
+            </button>
 
             {/* Comments Sidebar Toggle Button */}
             <button

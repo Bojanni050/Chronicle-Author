@@ -1,6 +1,6 @@
 # Chronicle Studio — User Interface Guide & Handbook
 
-Welcome to the **Chronicle Studio User Interface Handbook**. Chronicle is a unified, 100% local-first authoring, worldbuilding, and publishing suite built exclusively for novelists, storytellers, and long-form prose writers.
+Welcome to the **Chronicle Studio User Interface Handbook**. Chronicle is a unified, local-first authoring, worldbuilding, and publishing suite for novelists, storytellers, and long-form prose writers, with optional editorial AI tools.
 
 This handbook details how to navigate the studio, customize your writing environment, switch between **Studio**, **Minimalist**, and **Typewriter Zen** modes, construct multi-strand narrative timelines, analyze cast heatmaps, and produce publication-ready books.
 
@@ -17,14 +17,16 @@ This handbook details how to navigate the studio, customize your writing environ
 8. [Chapter 8: Reading Mode, Offline Neural TTS & Book Cover Designer](#chapter-8-reading-mode-offline-neural-tts--book-cover-designer)
 9. [Chapter 9: Publication & Multi-Format Export Hub](#chapter-9-publication--multi-format-export-hub)
 10. [Chapter 10: Keyboard Shortcuts & Power-User Workflows](#chapter-10-keyboard-shortcuts--power-user-workflows)
+11. [Chapter 11: Optional Editorial Desk](#chapter-11-optional-editorial-desk)
 
 ---
 
 ## Chapter 1: Getting Started
 
-### 100% Local-First Architecture
+### Local-First Architecture & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, has no trackers, and maintains no remote database.
-* **100% GenAI-Free**: No LLMs. No text generation. Built exclusively for human writers.
+* **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search requires a separate explicit download of an on-device multilingual E5 model.
+* **No Cloud AI Provider in This Release**: The first semantic-model download contacts Hugging Face for model files only. Manuscript text is not included, and derived embeddings remain in local IndexedDB rather than project files or exports.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
 
@@ -281,4 +283,28 @@ Clicking **"Print-Ready Vector PDF (.pdf)"** launches the **PDF Book Typesetting
 
 ---
 
-*Chronicle is open-source under the AGPLv3 License. Built exclusively for human writers.*
+## Chapter 11: Optional Editorial Desk
+
+Open **Editorial desk** from the editor toolbar. The first screen explains the privacy choices. Enabling the deterministic tools does not download a model and does not transmit manuscript text.
+
+### Manuscript Search
+* Enter words, names, places, or a natural-language query.
+* **Relevance** ranks matching passages; **Manuscript order** sorts matches by chapter and position.
+* Every result includes an excerpt and an **Open source** action. Source highlighting is temporary and does not alter chapter HTML.
+
+### Story Check
+Run the deterministic rules to review possible eye-color conflicts, shared names or aliases, and overlapping timeline events. Each finding includes its rule version, confidence, and supporting manuscript, codex, or timeline evidence. Dismissing a finding only hides it for the current session; it does not modify the project.
+
+### Codex Review
+Generate extractive candidates for characters, locations, aliases, and timeline events. Edit the proposed fields, then explicitly **Accept** or **Reject** each item. Rejecting never changes the book. Accepting uses the normal character, location, or timeline actions and is saved with the project.
+
+### Optional Local Semantic Model
+Semantic search is disabled until you choose **Download & enable semantic search**. Chronicle then downloads the pinned `Xenova/multilingual-e5-small` revision in q8 form, approximately 135 MB including the tokenizer, from Hugging Face. This request is for model files only; manuscript text is not included. Inference uses WebGPU when available and WASM otherwise. Subsequent loads use the browser cache when available.
+
+Derived embeddings are stored separately in IndexedDB and are never included in `.chronicle` files or publication exports. **Delete model & local indexes** removes the downloaded model and derived indexes after confirmation; accepted codex entries are not removed.
+
+No cloud AI provider or generative ghostwriter is configured in this release. The provider contract requires capability and data-scope checks, and any future cloud request must have both explicit consent and an exactly acknowledged payload preview.
+
+---
+
+*Chronicle is open-source under the AGPLv3 License. Built for writers who stay in control of their words.*

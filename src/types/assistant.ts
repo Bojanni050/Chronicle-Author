@@ -1,0 +1,196 @@
+export type AssistantCapability =
+  | 'search'
+  | 'analyze'
+  | 'suggest'
+  | 'embed'
+  | 'draft'
+  | 'rewrite';
+
+export type AssistantProviderKind = 'deterministic' | 'local-onnx' | 'remote';
+export type AssistantProcessingLocation = 'device' | 'cloud';
+export type AssistantDataScope = 'manuscript' | 'codex' | 'timeline' | 'query';
+
+export interface AssistantProviderDescriptor {
+  id: string;
+  name: string;
+  kind: AssistantProviderKind;
+  processingLocation: AssistantProcessingLocation;
+  capabilities: AssistantCapability[];
+  dataScopes: AssistantDataScope[];
+  enabledByDefault: boolean;
+}
+
+export interface AssistantAccessRequest {
+  provider: AssistantProviderDescriptor;
+  providerEnabled: boolean;
+  capability: AssistantCapability;
+  dataScopes: AssistantDataScope[];
+  cloudConsentGiven?: boolean;
+  payloadAcknowledged?: boolean;
+  payloadPreview?: string;
+  acknowledgedPayloadPreview?: string;
+}
+
+export type AssistantAccessResult =
+  | { allowed: true }
+  | {
+      allowed: false;
+      reason: 'disabled' | 'capability' | 'scope' | 'cloud-consent' | 'payload-ack';
+    };
+
+export interface AssistantSettings {
+  version: 1;
+  enabled: boolean;
+  semanticOptIn: boolean;
+  localModelId: string;
+}
+
+export type AssistantSourceType = 'manuscript' | 'codex' | 'timeline';
+
+export interface SourceRef {
+  sourceType: AssistantSourceType;
+  bookKey: string;
+  quote: string;
+  label?: string;
+  chapterId?: string;
+  chapterOrder?: number;
+  blockIndex?: number;
+  startOffset?: number;
+  endOffset?: number;
+  entityId?: string;
+  timelineEventId?: string;
+}
+
+export interface ManuscriptBlock {
+  id: string;
+  bookKey: string;
+  chapterId: string;
+  chapterOrder: number;
+  blockIndex: number;
+  startOffset: number;
+  endOffset: number;
+  text: string;
+  source: SourceRef;
+}
+
+export interface ManuscriptChapterSnapshot {
+  id: string;
+  order: number;
+  title: string;
+  text: string;
+  textHash: string;
+  blocks: ManuscriptBlock[];
+}
+
+export interface ManuscriptSnapshot {
+  bookKey: string;
+  fingerprint: string;
+  chapters: ManuscriptChapterSnapshot[];
+  blocks: ManuscriptBlock[];
+}
+
+export interface ManuscriptChunk {
+  id: string;
+  bookKey: string;
+  chapterId: string;
+  chapterOrder: number;
+  blockIndex: number;
+  startOffset: number;
+  endOffset: number;
+  text: string;
+  source: SourceRef;
+}
+
+export interface AssistantSearchResult {
+  chunk: ManuscriptChunk;
+  score: number;
+  lexicalScore: number;
+  semanticScore?: number;
+  matchedTerms: string[];
+  excerpt: string;
+}
+
+export interface AssistantSearchOptions {
+  limit?: number;
+  order?: 'relevance' | 'manuscript';
+}
+
+export type StoryIssueRule =
+  | 'attribute-conflict'
+  | 'alias-collision'
+  | 'timeline-overlap';
+
+export interface StoryIssue {
+  id: string;
+  ruleId: StoryIssueRule;
+  rulePackVersion: string;
+  confidence: 'low' | 'medium' | 'high';
+  title: string;
+  description: string;
+  evidence: SourceRef[];
+}
+
+interface CodexSuggestionBase {
+  id: string;
+  confidence: 'low' | 'medium' | 'high';
+  occurrenceCount: number;
+  evidence: SourceRef;
+}
+
+export interface CharacterCodexSuggestion extends CodexSuggestionBase {
+  kind: 'character';
+  name: string;
+  aliases: string[];
+}
+
+export interface LocationCodexSuggestion extends CodexSuggestionBase {
+  kind: 'location';
+  name: string;
+  aliases: string[];
+}
+
+export interface AliasCodexSuggestion extends CodexSuggestionBase {
+  kind: 'alias';
+  entityType: 'character' | 'location';
+  entityId: string;
+  entityName: string;
+  alias: string;
+}
+
+export interface TimelineEventCodexSuggestion extends CodexSuggestionBase {
+  kind: 'timeline-event';
+  title: string;
+  description: string;
+}
+
+export type CodexSuggestion =
+  | CharacterCodexSuggestion
+  | LocationCodexSuggestion
+  | AliasCodexSuggestion
+  | TimelineEventCodexSuggestion;
+
+export interface SourceNavigationRequest {
+  requestId: number;
+  source: SourceRef;
+}
+
+export interface EmbeddedChapterIndex {
+  cacheKey: string;
+  bookKey: string;
+  chapterId: string;
+  textHash: string;
+  modelId: string;
+  modelRevision: string;
+  dtype: string;
+  chunkerVersion: number;
+  extractorVersion: number;
+  chunks: ManuscriptChunk[];
+  vectors: Float32Array[];
+}
+
+export type AssistantEngineStatus = {
+  state: 'idle' | 'loading' | 'ready' | 'error';
+  device?: 'webgpu' | 'wasm';
+  progress: number;
+  message?: string;
+};
