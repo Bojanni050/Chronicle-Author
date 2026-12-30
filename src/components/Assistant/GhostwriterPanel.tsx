@@ -1,16 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Cloud,
   Download,
   Loader2,
   PenLine,
+  Settings,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import { useEpub } from '../../context/EpubContext';
-import { useAssistantTranslation } from '../../i18n/assistantTranslations';
+import {
+  getAiConfigErrorTranslationKey,
+  useAssistantTranslation,
+} from '../../i18n/assistantTranslations';
 import type {
+  AiProviderSettings,
   AssistantEngineStatus,
   GhostwriterInsertInput,
   GhostwriterInsertMode,
@@ -21,6 +27,12 @@ import {
   resetGhostwriterSettings,
   saveGhostwriterSettings,
 } from '../../services/assistant/ghostwriterSettingsStorage';
+import {
+  AI_PROVIDER_SETTINGS_EVENT,
+  AI_PROVIDER_SETTINGS_KEY,
+  getAiProviderConfigError,
+  loadAiProviderSettings,
+} from '../../services/assistant/aiProviderSettingsStorage';
 import {
   GHOSTWRITER_APPROX_DOWNLOAD_MB,
   GHOSTWRITER_MAX_INSTRUCTION_CHARS,
@@ -40,8 +52,12 @@ import {
   unloadLocalGhostwriterModel,
 } from '../../services/assistant/localGhostwriterEngine';
 import {
+  createRemoteGhostwriterPayloadPreview,
+  generateRemoteGhostwriterText,
+} from '../../services/assistant/remoteGhostwriterEngine';
+import {
   evaluateAssistantAccess,
-  LOCAL_GHOSTWRITER_PROVIDER,
+  getGhostwriterProviderDescriptor,
 } from '../../services/assistant/providerRegistry';
 import './GhostwriterPanel.css';
 
@@ -50,10 +66,11 @@ interface GhostwriterPanelProps {
 }
 
 export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) => {
-  const { book, activeChapter, showNotification } = useEpub();
+  const { book, activeChapter, showNotification, openSettings } = useEpub();
   const { t } = useAssistantTranslation();
   const [settings, setSettings] = useState<GhostwriterSettings>(() => loadGhostwriterSettings());
   const settingsRef = useRef(settings);
+  const [aiSettings, setAiSettings] = useState<AiProviderSettings>(() => loadAiProviderSettings());
   const [prompt, setPrompt] = useState('');
   const [includeContext, setIncludeContext] = useState(true);
   const [insertMode, setInsertMode] = useState<GhostwriterInsertMode>('cursor');
@@ -79,9 +96,35 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
     contextText,
     includeContext
   ), [prompt, activeChapter?.title, contextText, includeContext]);
-  const payloadPreview = useMemo(() => createGhostwriterPayloadPreview(messages), [messages]);
+  const remoteProvider = aiSettings.provider === 'local' ? null : aiSettings.provider;
+  const isLocalProvider = remoteProvider === null;
+  const providerDescriptor = getGhostwriterProviderDescriptor(aiSettings.provider);
+  const configError = getAiProviderConfigError(aiSettings);
+  const cloudConsent = remoteProvider ? aiSettings.cloudOptIns[remoteProvider] : false;
+  const providerModel = remoteProvider ? aiSettings.models[remoteProvider] : '';
+  const providerDisplayName = remoteProvider === 'google'
+    ? t('aiProviderGoogle')
+    : remoteProvider === 'openrouter'
+      ? t('aiProviderOpenRouter')
+      : remoteProvider === 'custom'
+        ? t('aiProviderCustom')
+        : '';
+  const providerReady = settings.enabled && (isLocalProvider
+    ? settings.modelOptIn
+    : Boolean(cloudConsent && !configError));
+  const payloadPreview = useMemo(() => {
+    if (isLocalProvider) return createGhostwriterPayloadPreview(messages);
+    if (configError) {
+      return JSON.stringify({
+        provider: aiSettings.provider,
+        configurationError: configError,
+        messages,
+      }, null, 2);
+    }
+    return createRemoteGhostwriterPayloadPreview(messages, aiSettings);
+  }, [messages, isLocalProvider, configError, aiSettings]);
   const payloadAcknowledged = prompt.trim().length > 0 && acknowledgedPayload === payloadPreview;
-  const modelLoaded = engineStatus.state === 'ready' || isLocalGhostwriterModelLoaded();
+  const modelLoaded = isLocalProvider && (engineStatus.state === 'ready' || isLocalGhostwriterModelLoaded());
   const controlsDisabled = isGenerating || engineStatus.state === 'loading';
 
   const persistSettings = useCallback((next: GhostwriterSettings) => {
@@ -104,6 +147,38 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
       void unloadLocalGhostwriterModel();
     };
   }, []);
+
+  useEffect(() => {
+    const handleProviderChange = (event: Event) => {
+      if (event.type === AI_PROVIDER_SETTINGS_EVENT) {
+        const detail = (event as CustomEvent<AiProviderSettings>).detail;
+        setAiSettings(detail || loadAiProviderSettings());
+        return;
+      }
+      if ((event as StorageEvent).key === AI_PROVIDER_SETTINGS_KEY) {
+        setAiSettings(loadAiProviderSettings());
+      }
+    };
+    window.addEventListener(AI_PROVIDER_SETTINGS_EVENT, handleProviderChange);
+    window.addEventListener('storage', handleProviderChange);
+    return () => {
+      window.removeEventListener(AI_PROVIDER_SETTINGS_EVENT, handleProviderChange);
+      window.removeEventListener('storage', handleProviderChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    operationRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsGenerating(false);
+    setEngineStatus({ state: 'idle', progress: 0 });
+    setPreview('');
+    setAcknowledgedPayload('');
+    setError('');
+    setInserted(false);
+    if (!isLocalProvider) void unloadLocalGhostwriterModel();
+  }, [aiSettings, isLocalProvider]);
 
   const handleEnable = () => {
     persistSettings({ ...settingsRef.current, enabled: true });
@@ -162,16 +237,21 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
       return;
     }
     const access = evaluateAssistantAccess({
-      provider: LOCAL_GHOSTWRITER_PROVIDER,
-      providerEnabled: settingsRef.current.enabled && settingsRef.current.modelOptIn,
+      provider: providerDescriptor,
+      providerEnabled: providerReady,
       capability: 'draft',
       dataScopes: includeContext ? ['manuscript', 'query'] : ['query'],
+      cloudConsentGiven: isLocalProvider ? undefined : cloudConsent,
       payloadAcknowledged: true,
       payloadPreview,
       acknowledgedPayloadPreview: acknowledgedPayload,
     });
     if (!access.allowed) {
-      setError(t('ghostwriterErrorOptIn'));
+      setError(configError
+        ? t(getAiConfigErrorTranslationKey(configError))
+        : isLocalProvider
+          ? t('ghostwriterErrorOptIn')
+          : t('ghostwriterErrorRemoteOptIn'));
       return;
     }
 
@@ -183,10 +263,15 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
     setPreview('');
     setError('');
     try {
-      const text = await generateGhostwriterText(messages, {
-        signal: controller.signal,
-        onStatus: updateStatus,
-      });
+      const text = isLocalProvider
+        ? await generateGhostwriterText(messages, {
+          signal: controller.signal,
+          onStatus: updateStatus,
+        })
+        : await generateRemoteGhostwriterText(messages, aiSettings, {
+          signal: controller.signal,
+          acknowledgedPayload,
+        });
       if (!mountedRef.current || operation !== operationRef.current) return;
       setPreview(text);
       setAcknowledgedPayload('');
@@ -206,7 +291,7 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
     abortRef.current?.abort();
     abortRef.current = null;
     setIsGenerating(false);
-    setEngineStatus(isLocalGhostwriterModelLoaded()
+    setEngineStatus(isLocalProvider && isLocalGhostwriterModelLoaded()
       ? { state: 'ready', progress: 100 }
       : { state: 'idle', progress: 0 });
   };
@@ -266,6 +351,7 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
 
   return (
     <section className="ghostwriter-panel" aria-label={t('ghostwriterTab')}>
+      {isLocalProvider ? (
       <div className="ghostwriter-model-card">
         <div className="ghostwriter-model-heading">
           <PenLine size={16} />
@@ -308,6 +394,41 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
           </div>
         )}
       </div>
+      ) : (
+      <div className="ghostwriter-model-card ghostwriter-remote-card" data-testid="ghostwriter-remote-provider">
+        <div className="ghostwriter-model-heading">
+          <Cloud size={16} />
+          <div>
+            <h3>{providerDisplayName}</h3>
+            <span>{configError ? t('aiProviderIncomplete') : providerModel}</span>
+          </div>
+        </div>
+        <p>{t('ghostwriterRemoteDescription')}</p>
+        <p className="ghostwriter-download-notice">
+          {configError
+            ? t(getAiConfigErrorTranslationKey(configError))
+            : cloudConsent
+              ? t('aiRemoteGenerationNote')
+              : t('ghostwriterErrorRemoteOptIn')}
+        </p>
+        <div className="ghostwriter-model-actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            data-testid="ghostwriter-ai-settings"
+            onClick={() => openSettings('ai')}
+            disabled={controlsDisabled}
+          >
+            <Settings size={13} />
+            <span>{t('aiOpenSettings')}</span>
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={handleDisable} disabled={controlsDisabled}>
+            <X size={13} />
+            <span>{t('ghostwriterDisableButton')}</span>
+          </button>
+        </div>
+      </div>
+      )}
 
       <div className="ghostwriter-form">
         <label htmlFor="ghostwriter-instruction">{t('ghostwriterInstructionLabel')}</label>
@@ -374,7 +495,7 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
             className="btn btn-primary btn-sm"
             data-testid="ghostwriter-generate"
             onClick={handleGenerate}
-            disabled={controlsDisabled || !settings.modelOptIn || !payloadAcknowledged}
+            disabled={controlsDisabled || !providerReady || !payloadAcknowledged}
           >
             {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
             <span>{isGenerating ? t('ghostwriterGenerating') : t('ghostwriterGenerateButton')}</span>
@@ -385,7 +506,15 @@ export const GhostwriterPanel: React.FC<GhostwriterPanelProps> = ({ onInsert }) 
             </button>
           )}
         </div>
-        {!settings.modelOptIn && <p className="ghostwriter-optin-hint">{t('ghostwriterErrorOptIn')}</p>}
+        {!providerReady && (
+          <p className="ghostwriter-optin-hint">
+            {configError
+              ? t(getAiConfigErrorTranslationKey(configError))
+              : isLocalProvider
+                ? t('ghostwriterErrorOptIn')
+                : t('ghostwriterErrorRemoteOptIn')}
+          </p>
+        )}
       </div>
 
       {error && <div className="assistant-error-message" role="alert">{error}</div>}

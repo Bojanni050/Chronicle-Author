@@ -24,6 +24,7 @@
     "test": "vitest run",
     "verify:assistant": "node scripts/verify-assistant.mjs",
     "verify:ghostwriter": "node scripts/verify-ghostwriter.mjs",
+    "verify:ai-settings": "node scripts/verify-ai-settings.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "node scripts/dev-tauri.js",

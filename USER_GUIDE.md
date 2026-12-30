@@ -26,7 +26,7 @@ This handbook details how to navigate the studio, customize your writing environ
 ### Local-First Architecture & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, has no trackers, and maintains no remote database.
 * **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search and the local ghostwriter each require their own explicit feature and model opt-ins. Threads uses deterministic lexical signals, not a generative language-model review.
-* **No Cloud AI Provider in This Release**: Model downloads contact Hugging Face for model files only; manuscript text is not included in those requests. Semantic embeddings and ghostwriter generation remain on-device. Derived indexes, settings, and model caches stay in local storage rather than project files, WebDAV sync, or publication exports.
+* **Local by Default, Optional Cloud Providers**: **Settings → AI** lets you choose local ONNX, Google Gemini, OpenRouter, or a custom OpenAI-compatible endpoint for the ghostwriter. Cloud generation requires per-provider consent and exact destination/body acknowledgment for every request. Semantic search and deterministic analysis remain on-device. API keys and derived data stay in local browser storage rather than project files, WebDAV sync, or publication exports.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
 
@@ -146,6 +146,19 @@ Chronicle decouples your studio application chrome theme from your writing canva
   * **Sepia**: Warm antique cream paper with soft amber-sepia text.
   * **Dark**: Muted charcoal backdrop with gentle off-white text.
   * **Obsidian**: True pitch-black canvas with clean high-contrast lettering.
+
+### Automatic First Save for New Manuscripts (Desktop)
+Every explicit **New Book** action first opens **Create New Manuscript**. Enter the manuscript name, then choose whether to save immediately. On desktop, **Default location** uses the configured folder; **Another location** selects a one-time folder for this manuscript without changing Settings. Turn off **Save immediately** to keep the new manuscript unsaved. The browser asks for the name but always requires manual **Save**.
+
+Confirmed desktop manuscripts can immediately receive their first `.chronicle` file. This applies only to new blank manuscripts: imports and existing manuscripts keep their current behavior. Closing the last open manuscript returns to the welcome screen instead of silently creating an unnamed replacement.
+
+Open **Settings → Editor → Automatic first save for new manuscripts** to configure:
+
+* **Enabled**: On by default in the desktop app; the browser version always requires manual **Save**.
+* **Manuscript folder**: Leave empty for the native `Documents\Chronicle` directory, or enter/browse to an absolute custom directory.
+* **Filename pattern**: The default is `{title}-{date}-{time}-{unique}`. Available tokens are `{title}` (sanitized manuscript title), `{date}` (`YYYY-MM-DD`), `{time}` (`HH-MM`), and `{unique}` (a random unique suffix). If you omit `{unique}`, Chronicle appends a unique suffix automatically. The `.chronicle` extension is added exactly once.
+
+Chronicle checks the destination before writing and uses an exclusive create operation, so two manuscripts with the same title receive different files and an existing file is never overwritten. If the first save fails, the new manuscript remains open and marked as unsaved; use **Save** to choose another location after correcting the folder or permissions.
 
 ### Private WebDAV Cloud Storage
 Configure automatic synchronization to your own self-hosted Nextcloud, ownCloud, Fastmail, or custom WebDAV server with zero monthly cloud fees and end-to-end credential privacy.
@@ -308,17 +321,22 @@ Semantic search is disabled until you choose **Download & enable semantic search
 
 Derived embeddings are stored separately in IndexedDB and are never included in `.chronicle` files or publication exports. **Delete model & local indexes** removes the downloaded model and derived indexes after confirmation; accepted codex entries are not removed.
 
-### Local Ghostwriter
-The **Ghostwriter** tab is separately disabled by default. Enabling the tab does not download anything. Choose **Download & enable local ghostwriter** to opt in to the pinned `onnx-community/SmolLM2-135M-Instruct-ONNX` revision `b8a5c0f183b78c55955a5364f610c36668b5e681`, in q8 form at approximately 140 MB. The download request contains model/runtime files only, not your instruction or manuscript. Inference uses WebGPU when available and WASM otherwise.
+### AI Provider Settings
+Open **Settings → AI** (or press `Ctrl+,` and choose **AI**) to choose the ghostwriter provider. **Local ONNX** is the default. **Google Gemini** uses the Gemini `generateContent` API with your Google AI Studio key. **OpenRouter** uses its chat-completions API with your OpenRouter key. **Own endpoint** accepts a full OpenAI-compatible chat-completions URL and model ID; its API key is optional for a local server.
+
+Saving settings only stores the configuration in this browser and makes no network request. API keys are kept in browser-local storage, are never shown in payload previews, and are not included in `.chronicle` files, WebDAV sync, or publication exports. Custom remote endpoints must use HTTPS; HTTP is allowed only for `localhost`, `127.0.0.1`, or `::1`. Browser endpoints must permit CORS, while the desktop app uses its native HTTP client.
+
+Each cloud provider has a separate consent checkbox. Consent allows Chronicle to send only the exact payload you subsequently acknowledge in the Ghostwriter tab; optional chapter context can contain manuscript text. Semantic search, Story Check, Threads, and Codex Review always remain on-device.
+
+### Ghostwriter
+The **Ghostwriter** tab is separately disabled by default. Enabling the tab downloads nothing and contacts no provider. With **Local ONNX** selected, choose **Download & enable local ghostwriter** to opt in to the pinned `onnx-community/SmolLM2-135M-Instruct-ONNX` revision `b8a5c0f183b78c55955a5364f610c36668b5e681`, in q8 form at approximately 140 MB. The download request contains model/runtime files only, not your instruction or manuscript. Inference uses WebGPU when available and WASM otherwise. With a cloud provider selected, Chronicle uses the model, endpoint, and consent saved in **Settings → AI**.
 
 1. Enter an instruction and optionally include the current chapter as context. Chronicle uses at most the latest 12,000 context characters; you can exclude chapter context entirely.
-2. Open **Review exact local payload** and acknowledge the exact JSON message payload. Editing the instruction or context revokes that acknowledgment. Generation remains disabled until both the model opt-in and exact acknowledgment are present.
-3. Generate locally, then edit or clear the plain-text preview. Nothing is inserted automatically. Generated text is HTML-escaped when converted to editor paragraphs.
+2. Open **Review exact request payload** and acknowledge the exact destination and body. For cloud providers, the preview includes the endpoint, model, credential type, and exact `bodyJson`, but never the API key. Editing the instruction, context, or provider settings revokes that acknowledgment. Generation remains disabled until the provider is configured, its required opt-in/consent is present, and the exact acknowledgment matches.
+3. Generate, then edit or clear the plain-text preview. Local generation uses local files only and does not fetch model/runtime files during inference. Cloud generation sends only the acknowledged body to the acknowledged endpoint, with the API key confined to its authorization header. Nothing is inserted automatically, and generated text is HTML-escaped when converted to editor paragraphs.
 4. Choose **Insert into chapter** explicitly. **After current paragraph** preserves a non-collapsed selection and inserts after the current block; **At chapter end** appends instead. Invalid or outside selections fall back to chapter end. Insertion uses the normal chapter-update action and never nests generated paragraphs inside an existing paragraph or comment highlight.
 
-Generation uses local files only and does not fetch model/runtime files during inference. **Disable ghostwriter** clears its separate settings and unloads the model; disabling all AI tools also resets it. **Delete local model** requires confirmation and removes only ghostwriter model/runtime cache data, not semantic-search indexes or manuscript content.
-
-No cloud AI provider is configured in this release. The provider contract requires capability and data-scope checks, and any future cloud request must have separate explicit consent and an exactly acknowledged payload preview.
+**Disable ghostwriter** clears its separate feature settings and generation state; disabling all AI tools also resets it. **Delete local model** requires confirmation and removes only local ghostwriter model/runtime cache data, not provider settings, semantic-search indexes, or manuscript content.
 
 ---
 

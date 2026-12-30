@@ -46,8 +46,8 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 ### 🛡️ Local-First Storage & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, no trackers, and has no remote database.
 * **Optional AI, Disabled by Default**: The Editorial desk offers deterministic Story Check, Threads review, manuscript search, and codex review without a model download. Semantic search requires a separate explicit download of an on-device multilingual E5 model (q8, approximately 135 MB). The local ghostwriter has its own feature and model opt-ins and uses a pinned SmolLM2 model (q8, approximately 140 MB). Threads uses local lexical signals, not a generative language-model review.
-* **No Cloud AI Provider in This Release**: Model files are fetched from Hugging Face only after opt-in; manuscript text is not included in those download requests. Semantic embeddings and ghostwriter generation stay on-device. Derived indexes, settings, and model caches are never included in `.chronicle` files, WebDAV sync, or publication exports.
-* **Review Before Changes**: Deterministic analysis and suggestions never rewrite manuscript prose automatically. Codex entries and timeline events are added only after explicit acceptance. Thread comments require a separate action and an exact source match. Ghostwriter generation requires an exact local-payload acknowledgment, then an editable preview and explicit insertion; it never overwrites prose automatically.
+* **Local by Default, Optional Cloud Providers**: **Settings → AI** configures the ghostwriter provider: local ONNX, Google Gemini, OpenRouter, or a custom OpenAI-compatible endpoint. Cloud generation requires separate per-provider consent and an exact destination/body acknowledgment for every request. Semantic search and deterministic analysis remain on-device. API keys stay in browser-local storage and are never included in payload previews, `.chronicle` files, WebDAV sync, or publication exports.
+* **Review Before Changes**: Deterministic analysis and suggestions never rewrite manuscript prose automatically. Codex entries and timeline events are added only after explicit acceptance. Thread comments require a separate action and an exact source match. Ghostwriter generation requires an exact request-payload acknowledgment, then an editable preview and explicit insertion; it never overwrites prose automatically.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
 
@@ -62,6 +62,11 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Chapter Binder & Splitter**: Reorder chapters with drag-and-drop or split large scenes at cursor position in one click.
 * **Live Word Count & Goals**: Track chapter lengths, overall manuscript progress, and daily word targets.
 
+### 💾 Automatic First Save (Desktop)
+* **New Book** first opens a dialog for the manuscript name, an immediate-save opt-out, and a choice between the default folder and a one-time custom folder. Confirmed desktop manuscripts are then saved to `Documents\Chronicle` by default. Imports and existing manuscripts are not changed.
+* **Settings → Editor → Automatic first save for new manuscripts** configures an optional absolute folder and a filename pattern with `{title}`, `{date}`, `{time}`, and `{unique}` tokens. The default pattern is `{title}-{date}-{time}-{unique}`; a unique suffix is added automatically when `{unique}` is omitted.
+* Chronicle checks for collisions and exclusively creates the new file, so an existing manuscript is never overwritten. If the first save fails, the manuscript stays open and unsaved with a manual **Save** option. Browser versions require manual **Save** and do not use this desktop directory feature.
+
 ### 💬 Dual-View Author Comments
 * **Side-by-Side & Inline Highlighting**: Select any passage to attach notes, plot questions, or revision reminders using a 6-color palette.
 * **Zero-Leakage Export Guarantee**: All comments and annotations are automatically stripped upon publishing, guaranteeing clean, professional files.
@@ -70,9 +75,9 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Story Check**: Deterministic, evidence-linked review of explicit attribute conflicts, shared aliases, and possible timeline overlaps. Findings are review candidates, not automatic corrections.
 * **Threads**: Local candidates for explicit promise/setup language without a later matching payoff and configurable consecutive-chapter character absences. Every finding cites its sources; dismissing is non-destructive and comment creation is explicit and duplicate-safe.
 * **Manuscript Search**: Exact lexical search plus optional hybrid semantic ranking using a pinned multilingual E5 ONNX model via WebGPU/WASM. Every result links to its source passage.
-* **Local Ghostwriter**: Separate opt-in for on-device drafting with `onnx-community/SmolLM2-135M-Instruct-ONNX` at pinned revision `b8a5c0f183b78c55955a5364f610c36668b5e681`. Review the exact payload, edit the plain-text preview, then explicitly insert after the current paragraph or at chapter end. Generation makes no model/runtime network requests after loading.
+* **Ghostwriter Providers**: Use the pinned on-device `onnx-community/SmolLM2-135M-Instruct-ONNX` model, or configure Google Gemini, OpenRouter, or your own OpenAI-compatible endpoint in **Settings → AI**. Review the exact destination and body, edit the plain-text preview, then explicitly insert after the current paragraph or at chapter end. Local generation makes no model/runtime network requests after loading.
 * **Codex Review**: Extractive character, location, alias, and timeline-event candidates with per-item accept/reject controls.
-* **Local Derived Data**: Embeddings remain in local IndexedDB; ghostwriter settings and model/runtime caches remain in local browser storage. Reports and pending suggestions are session-only unless you explicitly accept them into the project.
+* **Local Derived Data**: Embeddings remain in local IndexedDB; ghostwriter settings, provider configuration, API keys, and model/runtime caches remain in local browser storage and are excluded from project files and exports. Reports and pending suggestions are session-only unless you explicitly accept them into the project.
 
 ### ⏳ Interactive Narrative Timeline Studio
 * **Multi-Strand Plotting**: Track main plots, subplots, and character arcs simultaneously.
@@ -157,6 +162,12 @@ Compile the standalone native desktop application (outputs to `src-tauri/target/
 npm run tauri:build
 ```
 
+On Windows, build the production web app and **both MSI and NSIS installers** with:
+```cmd
+build-installers.cmd
+```
+The script checks Node.js, project dependencies, and Rust/Cargo. Tauri runs the web build once through `beforeBuildCommand`, then creates the native app and installers. The script verifies the installers in `src-tauri/target/release/bundle/msi/` and `src-tauri/target/release/bundle/nsis/`; the portable executable remains in `src-tauri/target/release/Chronicle.exe`. Unlike `npm run tauri:build`, this command does not use `--no-bundle` on Windows.
+
 Compile universal Linux AppImage & packages (glibc 2.35+ compatibility for Ubuntu/Debian/Mint/Fedora via container):
 ```bash
 npm run tauri:build:container
@@ -175,10 +186,11 @@ npm run build
 npm run lint
 ```
 
-With the dev server running, `npm run verify:assistant` exercises the editor workflow in Chrome, including Threads evidence, dismissal, duplicate-safe comment/highlight creation, source navigation, and the explicit semantic-model opt-in. `npm run verify:ghostwriter` checks the separate ghostwriter opt-ins, exact payload acknowledgment, editable preview, safe explicit insertion, and local-only generation. Without `SKIP_MODEL_DOWNLOAD=1`, the ghostwriter check downloads the pinned model after its explicit in-browser opt-in and performs real local generation. Set `CHROME_PATH` to use a different Chrome/Edge executable, `CHRONICLE_URL` to target another server, or `SKIP_MODEL_DOWNLOAD=1` for the opt-in/privacy workflow without a model download:
+With the dev server running, `npm run verify:assistant` exercises the editor workflow in Chrome, including Threads evidence, dismissal, duplicate-safe comment/highlight creation, source navigation, and the explicit semantic-model opt-in. `npm run verify:ghostwriter` checks the separate ghostwriter opt-ins, exact payload acknowledgment, editable preview, safe explicit insertion, and local-only generation. Without `SKIP_MODEL_DOWNLOAD=1`, the ghostwriter check downloads the pinned model after its explicit in-browser opt-in and performs real local generation. `npm run verify:ai-settings` checks every provider option and uses an intercepted custom endpoint to prove that saving makes no request, cloud consent is mandatory, API keys stay out of previews, and the POST body exactly matches the acknowledged payload. No real AI provider is contacted by that check. Set `CHROME_PATH` to use a different Chrome/Edge executable, `CHRONICLE_URL` to target another server, or `SKIP_MODEL_DOWNLOAD=1` for the opt-in/privacy workflow without a model download:
 ```bash
 SKIP_MODEL_DOWNLOAD=1 npm run verify:assistant
 SKIP_MODEL_DOWNLOAD=1 npm run verify:ghostwriter
+npm run verify:ai-settings
 ```
 
 ---

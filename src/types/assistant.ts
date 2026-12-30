@@ -51,6 +51,25 @@ export interface GhostwriterSettings {
   modelOptIn: boolean;
 }
 
+export type RemoteAiProviderId = 'google' | 'openrouter' | 'custom';
+export type AiProviderId = 'local' | RemoteAiProviderId;
+
+export interface AiProviderSettings {
+  version: 1;
+  provider: AiProviderId;
+  models: Record<RemoteAiProviderId, string>;
+  apiKeys: Record<RemoteAiProviderId, string>;
+  customEndpoint: string;
+  cloudOptIns: Record<RemoteAiProviderId, boolean>;
+}
+
+export type AiProviderConfigError =
+  | 'missing-model'
+  | 'missing-api-key'
+  | 'missing-endpoint'
+  | 'invalid-endpoint'
+  | 'insecure-endpoint';
+
 export interface GhostwriterMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;

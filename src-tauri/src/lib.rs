@@ -1,5 +1,7 @@
 use std::fs;
+use std::io::Write;
 use std::path::Path;
+use tauri::Manager;
 
 #[tauri::command]
 async fn pick_file_to_open() -> Option<String> {
@@ -43,6 +45,21 @@ async fn pick_file_to_save(
 }
 
 #[tauri::command]
+fn default_manuscript_directory(app: tauri::AppHandle) -> Result<String, String> {
+    let documents = app
+        .path()
+        .document_dir()
+        .map_err(|e| format!("Failed to resolve the Documents directory: {}", e))?;
+    Ok(documents.join("Chronicle").to_string_lossy().to_string())
+}
+
+#[tauri::command]
+async fn pick_manuscript_directory() -> Option<String> {
+    let directory = rfd::AsyncFileDialog::new().pick_folder().await;
+    directory.map(|d| d.path().to_string_lossy().to_string())
+}
+
+#[tauri::command]
 fn read_binary_file(path: String) -> Result<Vec<u8>, String> {
     fs::read(&path).map_err(|e| format!("Failed to read file '{}': {}", path, e))
 }
@@ -55,6 +72,27 @@ fn write_binary_file(path: String, contents: Vec<u8>) -> Result<(), String> {
         }
     }
     fs::write(&path, contents).map_err(|e| format!("Failed to write file '{}': {}", path, e))
+}
+
+#[tauri::command]
+fn write_new_binary_file(path: String, contents: Vec<u8>) -> Result<(), String> {
+    if let Some(parent) = Path::new(&path).parent() {
+        if !parent.as_os_str().is_empty() && !parent.exists() {
+            fs::create_dir_all(parent).map_err(|e| format!("Failed to create directory: {}", e))?;
+        }
+    }
+
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .map_err(|e| format!("Failed to create new file '{}': {}", path, e))?;
+    if let Err(error) = file.write_all(&contents) {
+        drop(file);
+        let _ = fs::remove_file(&path);
+        return Err(format!("Failed to write new file '{}': {}", path, error));
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -78,8 +116,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             pick_file_to_open,
             pick_file_to_save,
+            default_manuscript_directory,
+            pick_manuscript_directory,
             read_binary_file,
             write_binary_file,
+            write_new_binary_file,
             file_exists
         ])
         .setup(|app| {
@@ -94,5 +135,33 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn write_new_binary_file_creates_parents_and_never_overwrites() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system time")
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "chronicle-write-new-{}-{}",
+            std::process::id(),
+            unique
+        ));
+        let path = directory.join("nested").join("manuscript.chronicle");
+        let path_string = path.to_string_lossy().to_string();
+
+        write_new_binary_file(path_string.clone(), b"first".to_vec()).expect("initial create");
+        let collision = write_new_binary_file(path_string, b"second".to_vec());
+
+        assert!(collision.is_err(), "an existing path must be rejected");
+        assert_eq!(fs::read(&path).expect("saved manuscript"), b"first");
+        fs::remove_dir_all(directory).expect("remove temporary test directory");
+    }
 }
 

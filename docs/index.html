@@ -70,8 +70,8 @@
             "name": "Petre Popescu"
           },
           "featureList": [
-            "Optional AI, Disabled by Default. Deterministic Editorial Tools and Separate Opt-In On-Device Semantic Search and Ghostwriting",
-            "Evidence-Linked Story Check, Deterministic Threads Review, Manuscript Search, Codex Review and Editable Local Ghostwriter Previews",
+            "Optional AI, Disabled by Default. Local-First Semantic Search and Ghostwriting with Optional Google Gemini, OpenRouter, or Custom Endpoints",
+            "Evidence-Linked Story Check, Deterministic Threads Review, Manuscript Search, Codex Review and Exact-Payload Ghostwriter Previews",
             "Typewriter Zen Mode with Vertical Eye-Level Centering, Spotlight Dimming & Ghost HUD",
             "Version Snapshots & Git-Style Diff Studio with 1-Click Paragraph & Word-Level Restore",
             "Interactive Cast Presence Heatmap Matrix for Chapter-by-Chapter Character Tracking",
@@ -1968,14 +1968,14 @@
               <strong>AI is optional and disabled by default.</strong> The Editorial desk provides deterministic
               Story Check, deterministic Threads review, manuscript search, and codex review without a model download.
               Threads identifies review candidates for open promises and character absences; it is not a generative
-              language-model review. Semantic search and the local ghostwriter have separate feature and model opt-ins.
-              Semantic search uses an on-device multilingual E5 embedding model; the ghostwriter uses a pinned q8
-              SmolLM2 model of approximately 140 MB. Ghostwriting requires an exact local-payload acknowledgment,
-              an editable preview, and explicit insertion after the current paragraph or at chapter end.
-              No cloud AI provider is configured in this release. Model files are fetched from Hugging Face only
-              after opt-in; manuscript text is not included in those download requests. Embeddings and generation
-              remain on-device, and derived data stays in local storage. Kokoro voice synthesis also remains optional
-              and on-device.
+              language-model review. Semantic search always remains on-device and uses a separately downloaded
+              multilingual E5 embedding model. The ghostwriter defaults to a pinned local SmolLM2 model, while
+              Settings → AI also offers Google Gemini, OpenRouter, and custom OpenAI-compatible endpoints.
+              Cloud generation requires separate per-provider consent and an exact destination/body acknowledgment
+              for every request. API keys stay in browser-local storage and never appear in payload previews or
+              project exports. Every generated preview remains editable and is inserted only after an explicit action.
+              Model files are fetched from Hugging Face only after opt-in; manuscript text is not included in those
+              download requests. Kokoro voice synthesis also remains optional and on-device.
             </p>
           </div>
         </div>

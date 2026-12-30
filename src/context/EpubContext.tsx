@@ -73,6 +73,12 @@ import {
   StartupBehavior,
 } from '../services/storage/indexedDbSettings';
 import {
+  generateUniqueManuscriptPath,
+  resolveNewManuscriptDirectory,
+  INVALID_MANUSCRIPT_DIRECTORY_ERROR,
+  UNIQUE_MANUSCRIPT_PATH_ERROR,
+} from '../services/storage/newManuscriptStorage';
+import {
   LibraryBookItem,
   getLibraryItems,
   saveLibraryItem,
@@ -88,6 +94,7 @@ import {
   pickFileToSave,
   readLocalBinaryFile,
   writeLocalBinaryFile,
+  writeNewLocalBinaryFile,
   checkLocalFileExists,
   saveFileWithDialog,
 } from '../services/native/tauriFs';
@@ -104,6 +111,12 @@ import {
   getCachedUpdate,
 } from '../services/update/updateChecker';
 import { useTranslation } from '../i18n/I18nContext';
+
+export interface CreateNewBookOptions {
+  saveImmediately?: boolean;
+  /** One-time absolute directory override; undefined uses the configured default. */
+  directory?: string;
+}
 
 export interface PendingUnsavedAction {
   actionType: 'new' | 'open' | 'sample' | 'cloud' | 'close';
@@ -206,8 +219,11 @@ interface EpubContextType {
   loadAnyFile: (file: File, force?: boolean) => Promise<void>;
   openLocalDocument: (targetPath?: string, force?: boolean, initialChapterId?: string | null, isRestore?: boolean) => Promise<void>;
   loadSampleBook: (force?: boolean) => Promise<void>;
-  createNewBook: (title?: string, author?: string, force?: boolean) => Promise<void>;
-  saveProject: (overrideTarget?: StorageTarget, customFilename?: string, targetSubPath?: string, forceSaveAs?: boolean, isAutoSave?: boolean) => Promise<void>;
+  createNewBook: (title?: string, author?: string, force?: boolean, options?: CreateNewBookOptions) => Promise<void>;
+  requestNewBook: () => void;
+  isNewManuscriptModalOpen: boolean;
+  closeNewManuscriptDialog: () => void;
+  saveProject: (overrideTarget?: StorageTarget, customFilename?: string, targetSubPath?: string, forceSaveAs?: boolean, isAutoSave?: boolean, automaticDestinationPath?: string) => Promise<boolean>;
   saveAs: (target: StorageTarget, filename?: string, targetSubPath?: string) => Promise<void>;
   loadFromCloud: (href: string, filename: string, force?: boolean, relativePath?: string, restoreChapterId?: string | null, isRestore?: boolean) => Promise<void>;
   autoSaveEnabled: boolean;
@@ -311,8 +327,8 @@ interface EpubContextType {
 
   isSettingsOpen: boolean;
   setIsSettingsOpen: (open: boolean) => void;
-  settingsInitialTab: 'appearance' | 'themes' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle';
-  openSettings: (tab?: 'appearance' | 'themes' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle') => void;
+  settingsInitialTab: 'appearance' | 'themes' | 'ai' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle';
+  openSettings: (tab?: 'appearance' | 'themes' | 'ai' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle') => void;
   closeSettings: () => void;
 
   checkUpdatesOnStartup: boolean;
@@ -466,6 +482,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [customCss, setCustomCss] = useState<string>('');
   const [isDirty, setIsDirtyState] = useState<boolean>(false);
   const isSavingRef = useRef<boolean>(false);
+  const saveProjectRef = useRef<EpubContextType['saveProject'] | null>(null);
   const bookRef = useRef<EpubBook | null>(null);
 
   const [storageTarget, setStorageTarget] = useState<StorageTarget | null>(null);
@@ -515,7 +532,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-  const [settingsInitialTab, setSettingsInitialTab] = useState<'appearance' | 'themes' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle'>('appearance');
+  const [settingsInitialTab, setSettingsInitialTab] = useState<'appearance' | 'themes' | 'ai' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle'>('appearance');
 
   const [checkUpdatesOnStartup, setCheckUpdatesOnStartupState] = useState<boolean>(true);
   const [isUpdateAvailable, setIsUpdateAvailable] = useState<boolean>(false);
@@ -545,7 +562,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return res;
   }, []);
 
-  const openSettings = useCallback((tab: 'appearance' | 'themes' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle' = 'appearance') => {
+  const openSettings = useCallback((tab: 'appearance' | 'themes' | 'ai' | 'cloud' | 'editor' | 'general' | 'updates' | 'helpChronicle' = 'appearance') => {
     const effectiveTab = (!isTauri() && tab === 'cloud') ? 'appearance' : tab;
     setSettingsInitialTab(effectiveTab);
     setIsSettingsOpen(true);
@@ -643,6 +660,10 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     showWelcomeOnStartupRef.current = showWelcomeOnStartup;
   }, [showWelcomeOnStartup]);
+
+  const [isNewManuscriptModalOpen, setIsNewManuscriptModalOpen] = useState<boolean>(false);
+  const requestNewBook = useCallback(() => setIsNewManuscriptModalOpen(true), []);
+  const closeNewManuscriptDialog = useCallback(() => setIsNewManuscriptModalOpen(false), []);
 
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState<boolean>(() => {
     try {
@@ -1736,7 +1757,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   );
 
   const createNewBook = useCallback(
-    async (title?: string, author?: string, _force: boolean = false) => {
+    async (title?: string, author?: string, _force: boolean = false, options?: CreateNewBookOptions) => {
       const settings = await loadAllSettings();
       const activeLang = settings.language || (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en');
       const defaultTitle = t('welcome.defaultTitle');
@@ -1778,7 +1799,46 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isDirtyRef.current = true;
         setViewModeState('editor');
 
-        showNotification('success', t('notifications.createdNewManuscript', { title: finalTitle }));
+        const saveImmediately = options?.saveImmediately ?? settings.autoSaveNewManuscripts;
+        if (isTauri() && saveImmediately) {
+          try {
+            const directory = await resolveNewManuscriptDirectory(
+              options?.directory ?? settings.newManuscriptDirectory ?? ''
+            );
+            const destination = await generateUniqueManuscriptPath({
+              title: finalTitle,
+              directory,
+              filenamePattern: settings.newManuscriptFilenamePattern || DEFAULT_CHRONICLE_SETTINGS.newManuscriptFilenamePattern,
+            });
+            const save = saveProjectRef.current;
+            if (!save) {
+              throw new Error(t('notifications.newManuscriptWriteError'));
+            }
+            const saved = await save('local', undefined, undefined, false, true, destination.path);
+            if (!saved) {
+              throw new Error(t('notifications.newManuscriptWriteError'));
+            }
+            showNotification(
+              'success',
+              t('notifications.createdNewManuscriptAutoSaved', { title: finalTitle, path: destination.path })
+            );
+          } catch (autoSaveError) {
+            console.error('[Chronicle] Automatic first save failed:', autoSaveError);
+            const autoSaveErrorText = autoSaveError instanceof Error ? autoSaveError.message : String(autoSaveError);
+            const errorMessage =
+              autoSaveErrorText === INVALID_MANUSCRIPT_DIRECTORY_ERROR
+                ? t('settings.newManuscriptDirectoryInvalid')
+                : autoSaveErrorText === UNIQUE_MANUSCRIPT_PATH_ERROR
+                  ? t('notifications.newManuscriptUniqueError')
+                  : autoSaveErrorText || t('notifications.newManuscriptWriteError');
+            showNotification(
+              'error',
+              t('notifications.autoSaveNewManuscriptFailed', { error: errorMessage })
+            );
+          }
+        } else {
+          showNotification('success', t('notifications.createdNewManuscript', { title: finalTitle }));
+        }
       } catch (err: any) {
         console.error(err);
         showNotification('error', t('notifications.failedCreateManuscript', { error: err?.message || 'Error' }));
@@ -1821,8 +1881,44 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       if (remaining.length === 0) {
-        // Last file closed: create a new blank manuscript
-        await createNewBook(undefined, undefined, true);
+        // Last file closed: return to the welcome screen instead of creating an unnamed manuscript.
+        setOpenFiles(remaining);
+        openFilesRef.current = remaining;
+        setActiveFileId(null);
+        activeFileIdRef.current = null;
+        bookRef.current = null;
+        setBook(null);
+        refreshBookSession();
+        setStorageTarget(null);
+        storageTargetRef.current = null;
+        setLocalFilePath(null);
+        localFilePathRef.current = null;
+        setCloudFileName(null);
+        cloudFileNameRef.current = null;
+        cloudHrefRef.current = null;
+        cloudLastModifiedRef.current = null;
+        cloudLastModifiedTimestampRef.current = null;
+        cloudEtagRef.current = null;
+        cloudSizeRef.current = null;
+        setIsDirtyState(false);
+        isDirtyRef.current = false;
+        setActiveChapterId(null);
+        activeChapterIdRef.current = null;
+        setActiveTimelineId(null);
+        activeTimelineIdRef.current = null;
+        setActiveCommentId(null);
+        activeCommentIdRef.current = null;
+        const defaultCss = CSS_PRESETS[0].css;
+        setCustomCss(defaultCss);
+        customCssRef.current = defaultCss;
+        setLastAutoSavedAt(null);
+        setCastPresenceData(null);
+        castPresenceDataRef.current = null;
+        setIsPresenceCacheValid(false);
+        isPresenceCacheValidRef.current = false;
+        clearDesktopSession();
+        setIsLibraryOpen(false);
+        showNotification('info', `Closed "${target.book.metadata.title || 'Untitled Manuscript'}"`);
         return;
       }
 
@@ -1894,7 +1990,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       showNotification('info', `Closed "${target.book.metadata.title || 'Untitled Manuscript'}"`);
     },
-    [createNewBook, showNotification]
+    [refreshBookSession, showNotification]
   );
 
   const loadAnyFile = useCallback(
@@ -3857,13 +3953,14 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       customFilename?: string,
       targetSubPath?: string,
       forceSaveAs: boolean = false,
-      isAutoSave?: boolean
-    ) => {
+      isAutoSave?: boolean,
+      automaticDestinationPath?: string
+    ): Promise<boolean> => {
       isSavingRef.current = true;
       let currentBook = bookRef.current || book;
       if (!currentBook) {
         isSavingRef.current = false;
-        return;
+        return false;
       }
 
       const currentSessionId = activeFileIdRef.current;
@@ -3877,7 +3974,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           setIsSaveDestinationOpen(true);
         }
         isSavingRef.current = false;
-        return;
+        return false;
       }
 
       // Synchronously flush any active WYSIWYG editor DOM content into book before creating zip
@@ -3921,12 +4018,12 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         if (target === 'local') {
           if (isTauri()) {
-            let destinationPath = localFilePathRef.current;
+            let destinationPath = automaticDestinationPath || localFilePathRef.current;
 
-            // If forced Save As, or no path known yet, prompt user with native Save File Dialog
-            if (forceSaveAs || !destinationPath) {
+            // Automatic first save already has a unique destination and never opens a dialog.
+            if (!automaticDestinationPath && (forceSaveAs || !destinationPath)) {
               if (isAutoSave) {
-                return;
+                return false;
               }
               let defaultName = customFilename || (destinationPath ? destinationPath.split(/[\\/]/).pop() : `${cleanTitle}.chronicle`);
               if (!defaultName) defaultName = `${cleanTitle}.chronicle`;
@@ -3935,7 +4032,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               const pickedPath = await pickFileToSave(defaultName);
               if (!pickedPath) {
                 // User cancelled native save dialog
-                return;
+                return false;
               }
               destinationPath = pickedPath;
               if (!destinationPath.endsWith('.chronicle')) {
@@ -3943,8 +4040,16 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               }
             }
 
-            // Directly overwrite local file on disk
-            await writeLocalBinaryFile(destinationPath, blob);
+            if (!destinationPath) {
+              return false;
+            }
+
+            if (automaticDestinationPath) {
+              // First save is exclusive: an existing manuscript is never overwritten.
+              await writeNewLocalBinaryFile(destinationPath, blob);
+            } else {
+              await writeLocalBinaryFile(destinationPath, blob);
+            }
 
             setStorageTarget('local');
             storageTargetRef.current = 'local';
@@ -3996,7 +4101,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 },
                 blob
               );
-              if (res.cancelled) return;
+              if (res.cancelled) return false;
               if (res.fileName) savedName = res.fileName;
             } else {
               const url = URL.createObjectURL(blob);
@@ -4046,11 +4151,11 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 showNotification('info', 'Please configure your WebDAV server to save to cloud storage.');
               }
             }
-            return;
+            return false;
           }
           if (!isAutoSave && !customFilename && !cloudFileNameRef.current) {
             setIsSaveAsOpen(true);
-            return;
+            return false;
           }
 
           let uploadName = customFilename || cloudFileNameRef.current || `${cleanTitle}.chronicle`;
@@ -4136,11 +4241,13 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             /* Confetti optional */
           }
         }
+        return true;
       } catch (err: any) {
         console.error(err);
         if (!isAutoSave) {
           showNotification('error', `Failed to save project: ${err?.message || 'Error'}`);
         }
+        return false;
       } finally {
         setIsSaving(false);
         // Keep isSavingRef active for 500ms after saving to guard against download blur / refocus triggers
@@ -4151,6 +4258,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     },
     [book, showNotification]
   );
+  saveProjectRef.current = saveProject;
 
   const saveAs = useCallback(
     async (target: StorageTarget, filename?: string, targetSubPath?: string) => {
@@ -5490,6 +5598,9 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         openLocalDocument,
         loadSampleBook,
         createNewBook,
+        requestNewBook,
+        isNewManuscriptModalOpen,
+        closeNewManuscriptDialog,
         saveProject,
         saveAs,
         loadFromCloud,

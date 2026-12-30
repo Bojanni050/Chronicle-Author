@@ -43,7 +43,7 @@ export const Header: React.FC = () => {
     book,
     loadAnyFile,
     openLocalDocument,
-    createNewBook,
+    requestNewBook,
     isLoading,
     isSaving,
     isDirty,
@@ -347,7 +347,7 @@ export const Header: React.FC = () => {
 
             <button
               className="btn btn-ghost btn-sm header-btn-collapsible"
-              onClick={() => createNewBook()}
+              onClick={() => requestNewBook()}
               title={t('header.newManuscript')}
               disabled={isLoading}
             >
@@ -840,7 +840,7 @@ export const Header: React.FC = () => {
                       className="dropdown-item"
                       onClick={() => {
                         setIsMoreMenuOpen(false);
-                        createNewBook();
+                        requestNewBook();
                       }}
                       disabled={isLoading}
                       style={{

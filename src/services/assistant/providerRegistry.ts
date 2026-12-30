@@ -2,6 +2,7 @@ import type {
   AssistantAccessRequest,
   AssistantAccessResult,
   AssistantProviderDescriptor,
+  AiProviderId,
 } from '../../types/assistant';
 
 export const DETERMINISTIC_ASSISTANT_PROVIDER: AssistantProviderDescriptor = {
@@ -34,10 +35,56 @@ export const LOCAL_GHOSTWRITER_PROVIDER: AssistantProviderDescriptor = {
   enabledByDefault: false,
 };
 
+export const GOOGLE_GHOSTWRITER_PROVIDER: AssistantProviderDescriptor = {
+  id: 'google-gemini-ghostwriter',
+  name: 'Google Gemini ghostwriter',
+  kind: 'remote',
+  processingLocation: 'cloud',
+  capabilities: ['draft', 'rewrite'],
+  dataScopes: ['manuscript', 'query'],
+  enabledByDefault: false,
+};
+
+export const OPENROUTER_GHOSTWRITER_PROVIDER: AssistantProviderDescriptor = {
+  id: 'openrouter-ghostwriter',
+  name: 'OpenRouter ghostwriter',
+  kind: 'remote',
+  processingLocation: 'cloud',
+  capabilities: ['draft', 'rewrite'],
+  dataScopes: ['manuscript', 'query'],
+  enabledByDefault: false,
+};
+
+export const CUSTOM_GHOSTWRITER_PROVIDER: AssistantProviderDescriptor = {
+  id: 'custom-endpoint-ghostwriter',
+  name: 'Custom endpoint ghostwriter',
+  kind: 'remote',
+  processingLocation: 'cloud',
+  capabilities: ['draft', 'rewrite'],
+  dataScopes: ['manuscript', 'query'],
+  enabledByDefault: false,
+};
+
+const GHOSTWRITER_PROVIDERS: Record<AiProviderId, AssistantProviderDescriptor> = {
+  local: LOCAL_GHOSTWRITER_PROVIDER,
+  google: GOOGLE_GHOSTWRITER_PROVIDER,
+  openrouter: OPENROUTER_GHOSTWRITER_PROVIDER,
+  custom: CUSTOM_GHOSTWRITER_PROVIDER,
+};
+
+export function getGhostwriterProviderDescriptor(
+  provider: AiProviderId
+): AssistantProviderDescriptor {
+  return GHOSTWRITER_PROVIDERS[provider];
+}
+
 export const ASSISTANT_PROVIDER_REGISTRY: AssistantProviderDescriptor[] = [
   DETERMINISTIC_ASSISTANT_PROVIDER,
   LOCAL_EMBEDDING_PROVIDER,
   LOCAL_GHOSTWRITER_PROVIDER,
+  GOOGLE_GHOSTWRITER_PROVIDER,
+  OPENROUTER_GHOSTWRITER_PROVIDER,
+  CUSTOM_GHOSTWRITER_PROVIDER,
 ];
 
 export function evaluateAssistantAccess(request: AssistantAccessRequest): AssistantAccessResult {

@@ -19,7 +19,7 @@ export function isTauri(): boolean {
  * which bypasses all browser CORS restrictions and allows connecting to any WebDAV host.
  * When running in standard web browsers, falls back gracefully to window.fetch.
  */
-async function nativeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+export async function nativeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (isTauri()) {
     try {
       const { fetch: tauriFetch } = await import('@tauri-apps/plugin-http');

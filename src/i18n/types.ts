@@ -176,6 +176,18 @@ export interface TranslationDictionary {
     interval1m: string;
     interval2m: string;
     interval5m: string;
+    autoSaveNewManuscriptsTitle: string;
+    autoSaveNewManuscriptsDesc: string;
+    autoSaveNewManuscriptsWeb: string;
+    newManuscriptDirectory: string;
+    newManuscriptDirectoryDesc: string;
+    newManuscriptDirectoryDefault: string;
+    browseFolder: string;
+    newManuscriptFilenamePattern: string;
+    newManuscriptFilenamePatternDesc: string;
+    newManuscriptFilenamePreview: string;
+    newManuscriptSettingsReset: string;
+    newManuscriptDirectoryInvalid: string;
 
     // Workspace Mode
     workspaceInterfaceMode: string;
@@ -395,6 +407,26 @@ export interface TranslationDictionary {
     shortOpen: string;
     shortSidebar: string;
     shortDismiss: string;
+  };
+  newManuscript: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    nameRequired: string;
+    saveImmediately: string;
+    saveImmediatelyDesc: string;
+    locationLabel: string;
+    defaultLocation: string;
+    defaultLocationDesc: string;
+    customLocation: string;
+    customLocationDesc: string;
+    customDirectoryLabel: string;
+    webNotice: string;
+    filenamePreview: string;
+    createAction: string;
+    creatingAction: string;
+    loadError: string;
   };
   subNav: {
     editor: string;
@@ -992,6 +1024,10 @@ export interface TranslationDictionary {
     autoSaveEnabledNotify: string;
     autoSaveDisabledNotify: string;
     autoSaveIntervalUpdated: string;
+    createdNewManuscriptAutoSaved: string;
+    autoSaveNewManuscriptFailed: string;
+    newManuscriptWriteError: string;
+    newManuscriptUniqueError: string;
     checkUpdatesEnabled: string;
     checkUpdatesDisabled: string;
     chronicleUpToDate: string;

@@ -5,6 +5,14 @@ import { loadWebDavConfig as loadLegacyWebDavConfig } from '../cloud/webdavStora
 
 export type StartupBehavior = 'previous' | 'library';
 
+export const DEFAULT_NEW_MANUSCRIPT_FILENAME_PATTERN = '{title}-{date}-{time}-{unique}';
+
+function isNativeDesktop(): boolean {
+  if (typeof window === 'undefined') return false;
+  const desktopWindow = window as unknown as { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown };
+  return Boolean(desktopWindow.__TAURI_INTERNALS__ || desktopWindow.__TAURI__);
+}
+
 export interface ChronicleSettings {
   uiTheme: UiTheme;
   customThemes?: CustomTheme[];
@@ -30,6 +38,10 @@ export interface ChronicleSettings {
   // Auto-save preferences
   autoSaveEnabled: boolean;
   autoSaveInterval: number;
+  autoSaveNewManuscripts: boolean;
+  /** Empty means the native Documents/Chronicle directory. */
+  newManuscriptDirectory: string;
+  newManuscriptFilenamePattern: string;
 
   // Language / i18n
   language: 'en' | 'pt-BR' | 'ro';
@@ -88,6 +100,9 @@ export const DEFAULT_CHRONICLE_SETTINGS: ChronicleSettings = {
   todayWordsCount: 0,
   autoSaveEnabled: typeof window !== 'undefined' && Boolean((window as any).__TAURI_INTERNALS__ || (window as any).__TAURI__),
   autoSaveInterval: 60,
+  autoSaveNewManuscripts: isNativeDesktop(),
+  newManuscriptDirectory: '',
+  newManuscriptFilenamePattern: DEFAULT_NEW_MANUSCRIPT_FILENAME_PATTERN,
   language:
     typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('pt')
       ? 'pt-BR'

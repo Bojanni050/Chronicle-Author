@@ -41,7 +41,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
     loadAnyFile,
     openLocalDocument,
     loadSampleBook,
-    createNewBook,
+    requestNewBook,
     setIsCloudDesktopNoticeOpen,
     showWelcomeOnStartup,
     setShowWelcomeOnStartup,
@@ -59,7 +59,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   };
 
   const handleCreateNew = () => {
-    createNewBook();
+    requestNewBook();
     onClose();
   };
 

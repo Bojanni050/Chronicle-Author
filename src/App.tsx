@@ -38,6 +38,7 @@ import { NotificationToast } from './components/NotificationToast';
 import { WelcomeModal } from './components/Welcome/WelcomeModal';
 import { isKeyMatch } from './utils/platform';
 import { UnsavedChangesModal } from './components/Common/UnsavedChangesModal';
+import { NewManuscriptModal } from './components/Common/NewManuscriptModal';
 import { LibraryView } from './components/Library/LibraryView';
 import { useSmallScreenDetector } from './hooks/useSmallScreenDetector';
 import { isTauri } from './services/cloud/webdavClient';
@@ -67,6 +68,7 @@ const AppContent: React.FC = () => {
     setIsCloudDesktopNoticeOpen,
     isWelcomeModalOpen,
     setIsWelcomeModalOpen,
+    isNewManuscriptModalOpen,
     isSettingsOpen,
     closeSettings,
     settingsInitialTab,
@@ -302,6 +304,8 @@ const AppContent: React.FC = () => {
           onClose={() => setIsWelcomeModalOpen(false)}
           onOpenCloud={() => setIsCloudBrowserOpen(true)}
         />
+
+        {isNewManuscriptModalOpen && <NewManuscriptModal />}
 
         {/* Studio Settings & Preferences Modal */}
         {isSettingsOpen && (

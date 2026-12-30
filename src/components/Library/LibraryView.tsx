@@ -24,7 +24,7 @@ export const LibraryView: React.FC = () => {
     book,
     libraryItems,
     removeLibraryBook,
-    createNewBook,
+    requestNewBook,
     loadSampleBook,
     openLocalDocument,
     loadFromCloud,
@@ -258,7 +258,7 @@ export const LibraryView: React.FC = () => {
           <button
             className="library-btn btn-primary"
             onClick={() => {
-              createNewBook();
+              requestNewBook();
               setIsLibraryOpen(false);
             }}
             title={t('library.newManuscript')}
@@ -296,7 +296,7 @@ export const LibraryView: React.FC = () => {
                   <button
                     className="library-btn btn-primary"
                     onClick={() => {
-                      createNewBook();
+                      requestNewBook();
                       setIsLibraryOpen(false);
                     }}
                   >

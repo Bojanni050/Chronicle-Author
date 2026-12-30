@@ -70,6 +70,24 @@ export async function pickFileToSave(
   }
 }
 
+/**
+ * Returns the native default directory for newly created manuscripts.
+ * An empty configured directory in settings resolves to this path.
+ */
+export async function getDefaultManuscriptDirectory(): Promise<string> {
+  if (!isTauri()) {
+    throw new Error('Native manuscript directories are only supported in desktop app mode.');
+  }
+  return invoke<string>('default_manuscript_directory');
+}
+
+/** Prompts for an absolute manuscript directory, or returns null when cancelled. */
+export async function pickManuscriptDirectory(): Promise<string | null> {
+  if (!isTauri()) return null;
+  const result = await invoke<string | null>('pick_manuscript_directory');
+  return result || null;
+}
+
 function toBlob(data: Blob | Uint8Array | ArrayBuffer | string, mimeType: string): Blob {
   if (data instanceof Blob) return data;
   if (data instanceof Uint8Array) {
@@ -200,6 +218,12 @@ export async function readLocalBinaryFile(path: string): Promise<Uint8Array> {
   return new Uint8Array(bytes);
 }
 
+async function toUint8Array(data: Uint8Array | ArrayBuffer | Blob): Promise<Uint8Array> {
+  if (data instanceof Uint8Array) return data;
+  if (data instanceof ArrayBuffer) return new Uint8Array(data);
+  return new Uint8Array(await data.arrayBuffer());
+}
+
 /**
  * Writes binary file contents directly to a local path on disk (overwriting existing file).
  */
@@ -210,17 +234,22 @@ export async function writeLocalBinaryFile(
   if (!isTauri()) {
     throw new Error('Native file system operations are only supported in desktop app mode.');
   }
-  let uint8: Uint8Array;
-  if (data instanceof Uint8Array) {
-    uint8 = data;
-  } else if (data instanceof ArrayBuffer) {
-    uint8 = new Uint8Array(data);
-  } else {
-    const buffer = await data.arrayBuffer();
-    uint8 = new Uint8Array(buffer);
-  }
-
+  const uint8 = await toUint8Array(data);
   await invoke('write_binary_file', { path, contents: Array.from(uint8) });
+}
+
+/**
+ * Creates a new local file and fails rather than overwriting an existing path.
+ */
+export async function writeNewLocalBinaryFile(
+  path: string,
+  data: Uint8Array | ArrayBuffer | Blob
+): Promise<void> {
+  if (!isTauri()) {
+    throw new Error('Native file system operations are only supported in desktop app mode.');
+  }
+  const uint8 = await toUint8Array(data);
+  await invoke('write_new_binary_file', { path, contents: Array.from(uint8) });
 }
 
 /**

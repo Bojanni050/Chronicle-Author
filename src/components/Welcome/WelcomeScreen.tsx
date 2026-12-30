@@ -19,7 +19,7 @@ export const WelcomeScreen: React.FC = () => {
     loadAnyFile,
     openLocalDocument,
     loadSampleBook,
-    createNewBook,
+    requestNewBook,
     libraryItems,
     setIsLibraryOpen,
     showNotification,
@@ -129,7 +129,7 @@ export const WelcomeScreen: React.FC = () => {
         {/* Action 1: Create Blank Book */}
         <div
           className="welcome-card welcome-card-primary"
-          onClick={() => createNewBook()}
+          onClick={() => requestNewBook()}
           role="button"
           tabIndex={0}
         >

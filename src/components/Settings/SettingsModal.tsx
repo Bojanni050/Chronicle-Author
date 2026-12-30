@@ -4,6 +4,8 @@ import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { UI_THEMES, StarterThemeId, CustomTheme } from '../../types/theme';
 import { ThemeCustomizerModal } from './ThemeCustomizerModal';
 import { FeedbackTab } from './FeedbackTab';
+import { AiSettingsTab } from './AiSettingsTab';
+import { NewManuscriptStorageSettings } from './NewManuscriptStorageSettings';
 import { exportCustomThemeToJson, parseCustomThemeFromJson } from '../../services/theme/customThemeService';
 import { testConnection, isTauri } from '../../services/cloud/webdavClient';
 import { saveFileWithDialog } from '../../services/native/tauriFs';
@@ -70,6 +72,7 @@ import {
   fetchGitHubRepoStats,
 } from '../../services/update/updateChecker';
 import { useTranslation } from '../../i18n/I18nContext';
+import { useAssistantTranslation } from '../../i18n/assistantTranslations';
 import { SupportedLanguage } from '../../i18n/types';
 import { DEFAULT_CUSTOM_PAPER_TONE } from '../../types/project';
 import { formatShortcut } from '../../utils/platform';
@@ -121,7 +124,7 @@ function computeAutoDesk(paperHex: string): string {
   return `#${toHex(dr)}${toHex(dg)}${toHex(db)}`.toUpperCase();
 }
 
-export type SettingsTab = 'appearance' | 'themes' | 'cloud' | 'editor' | 'general' | 'updates' | 'feedback' | 'helpChronicle';
+export type SettingsTab = 'appearance' | 'themes' | 'ai' | 'cloud' | 'editor' | 'general' | 'updates' | 'feedback' | 'helpChronicle';
 
 interface SettingsModalProps {
   initialTab?: SettingsTab;
@@ -210,6 +213,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const { t, language, setLanguage } = useTranslation();
+  const { t: tAssistant } = useAssistantTranslation();
 
   useEscapeKey(onClose);
 
@@ -446,6 +450,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }[] = [
     { id: 'appearance', label: t('settings.tabAppearance'), icon: <Layout size={16} style={{ flexShrink: 0 }} /> },
     { id: 'themes', label: t('settings.tabThemes'), icon: <Palette size={16} style={{ flexShrink: 0 }} /> },
+    { id: 'ai', label: tAssistant('settingsAiTab'), icon: <Sparkles size={16} style={{ flexShrink: 0 }} /> },
     {
       id: 'cloud',
       label: t('settings.tabCloud'),
@@ -496,6 +501,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         }}
         onClick={e => e.stopPropagation()}
         role="dialog"
+        data-testid="settings-dialog"
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
       >
@@ -551,6 +557,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 return (
                   <button
                     key={tab.id}
+                    data-testid={`settings-tab-${tab.id}`}
                     onClick={() => setActiveTab(tab.id)}
                     className="btn"
                     style={{
@@ -676,6 +683,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               backgroundColor: 'var(--bg-app)',
             }}
           >
+            {activeTab === 'ai' && <AiSettingsTab />}
+
             {/* ---------------- Tab 1: Appearance ---------------- */}
             {activeTab === 'appearance' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}>
@@ -2332,6 +2341,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </select>
                   </div>
                 </div>
+
+                <NewManuscriptStorageSettings />
               </div>
             )}
 
