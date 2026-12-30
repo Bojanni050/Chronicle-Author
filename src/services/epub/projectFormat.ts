@@ -241,7 +241,7 @@ export async function parseChronicleProject(
   // 1. Read project manifest
   const projectFile = zip.file('project.json');
   if (!projectFile) {
-    throw new Error('Not a valid Chronicle project file (missing project.json)');
+    throw new Error('Not a valid Novalude project file (missing project.json)');
   }
 
   const manifestStr = await projectFile.async('string');

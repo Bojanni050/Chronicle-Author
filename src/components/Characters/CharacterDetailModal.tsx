@@ -475,7 +475,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
         {/* Modal Footer */}
         <div className="character-modal-footer">
           <span className="char-modal-hint">
-            Changes are automatically saved to the manuscript and included in your Chronicle project.
+            Changes are automatically saved to the manuscript and included in your Novalude project.
           </span>
           <button className="btn btn-primary" onClick={onClose}>
             Done

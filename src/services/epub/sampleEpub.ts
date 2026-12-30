@@ -332,7 +332,7 @@ blockquote {
     <dc:title>${bookTitle}</dc:title>
     <dc:creator id="creator">Lewis Carroll</dc:creator>
     <dc:language>${isPt ? 'pt-BR' : 'en'}</dc:language>
-    <dc:publisher>Chronicle</dc:publisher>
+    <dc:publisher>Novalude</dc:publisher>
     <dc:date>1865-11-26</dc:date>
     <dc:rights>Public Domain</dc:rights>
     <dc:description>${bookDesc}</dc:description>

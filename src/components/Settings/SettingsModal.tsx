@@ -645,7 +645,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div style={{ padding: '0 0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <div>Chronicle Studio</div>
+                  <div>Novalude Studio</div>
                   <div style={{ opacity: 0.8 }}>v{appVersion}</div>
                 </div>
                 {isUpdateAvailable && (
@@ -2643,7 +2643,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     Application Updates & Version Information
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                    Check for the latest Chronicle releases directly from GitHub Releases and download desktop packages.
+                    Check for the latest Novalude releases directly from GitHub Releases and download desktop packages.
                   </p>
                 </div>
 
@@ -2680,7 +2680,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                          Chronicle Studio
+                          Novalude Studio
                         </span>
                         <span
                           style={{
@@ -2751,7 +2751,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       Check for updates automatically on startup
                     </span>
                     <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                      Queries GitHub Releases when opening Chronicle and alerts you if a newer version is available
+                      Queries GitHub Releases when opening Novalude and alerts you if a newer version is available
                     </span>
                   </div>
                   <input
@@ -2895,7 +2895,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <CheckCircle2 size={24} style={{ color: '#10b981', flexShrink: 0 }} />
                           <div>
                             <div style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                              Chronicle is up to date
+                              Novalude is up to date
                             </div>
                             <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
                               You are running the latest release ({updateResult.currentVersion}) • Checked {new Date(updateResult.checkedAt).toLocaleTimeString()}
@@ -3509,7 +3509,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <span style={{ opacity: 0.8 }}>Chronicle v{appVersion}</span>
+                    <span style={{ opacity: 0.8 }}>Novalude v{appVersion}</span>
                     <span>•</span>
                     <a
                       href={GITHUB_REPO_URL}

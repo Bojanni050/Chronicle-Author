@@ -150,6 +150,83 @@ html, body, #root {
   color: var(--text-primary, #0f172a) !important;
 }
 
+/* ---- Novalude surface rebrand (surface-only increment) ----
+   Elegant editorial serif wordmark + theme-aware Novalude artwork.
+   Dark themes use the champagne/gold recolor; light themes the original
+   navy/gold artwork. Internal class names may keep legacy identifiers. */
+
+.brand-text.brand-text-novalude,
+html[data-theme] .brand-badge .brand-text.brand-text-novalude {
+  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  -webkit-text-fill-color: #efdfc0 !important;
+  color: #efdfc0 !important;
+}
+
+html[data-theme*="light"] .brand-badge .brand-text.brand-text-novalude {
+  -webkit-text-fill-color: #291c35 !important;
+  color: #291c35 !important;
+}
+
+.novalude-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.novalude-logo-img {
+  display: block;
+}
+
+.novalude-logo-img-dark {
+  display: none;
+}
+
+[data-theme$="-dark"] .novalude-logo-img-dark {
+  display: block;
+}
+
+[data-theme$="-dark"] .novalude-logo-img-light {
+  display: none;
+}
+
+.novalude-wordmark {
+  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #efdfc0;
+  white-space: nowrap;
+}
+
+[data-theme*="light"] .novalude-wordmark {
+  color: #291c35;
+}
+
+.novalude-lockup {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+}
+
+.novalude-lockup-dark {
+  display: none;
+}
+
+[data-theme$="-dark"] .novalude-lockup-dark {
+  display: block;
+}
+
+[data-theme$="-dark"] .novalude-lockup-light {
+  display: none;
+}
+
+
 .sidebar-toggle-btn {
   color: var(--text-secondary);
   flex-shrink: 0;
@@ -10826,6 +10903,115 @@ html[data-zen-hide-comments="true"] .comment-floating-pill {
 
 .snapshot-diff-footer-tip strong {
   color: var(--accent-primary, #818cf8);
+}
+
+/* Novalude welcome surfaces: restrained brand gold and readable light themes. */
+html[data-theme] .intro-modal-card {
+  border-color: rgba(199, 152, 104, 0.28);
+  box-shadow: 0 24px 80px rgba(15, 12, 25, 0.28), 0 0 0 1px rgba(199, 152, 104, 0.06);
+}
+
+html[data-theme] .intro-modal-hero {
+  background: radial-gradient(ellipse at 50% 0%, rgba(199, 152, 104, 0.16) 0%, rgba(199, 152, 104, 0.04) 42%, transparent 72%);
+  border-bottom-color: rgba(199, 152, 104, 0.2);
+}
+
+html[data-theme] .intro-hero-ambient-glow {
+  background: radial-gradient(circle, rgba(199, 152, 104, 0.2) 0%, rgba(199, 152, 104, 0.06) 42%, transparent 72%);
+}
+
+html[data-theme] .intro-title {
+  color: var(--text-primary);
+}
+
+html[data-theme] .intro-tab-btn.active {
+  color: #ffffff;
+  background: rgba(199, 152, 104, 0.14);
+  border-bottom-color: #c79868;
+  box-shadow: 0 -2px 12px rgba(199, 152, 104, 0.12);
+}
+
+/* The legacy base :root wins over light-theme imports; scope dark text only
+   to light surfaces. Tabs and footer keep their existing dark backgrounds. */
+html[data-theme="classic-light"] .intro-modal-hero,
+html[data-theme="classic-light"] .intro-modal-body,
+html[data-theme="classic-light"] .welcome-screen-container,
+html[data-theme="classic-light"] .document-title-pill {
+  --text-primary: #18181b;
+  --text-secondary: #4b4b52;
+  --text-muted: #71717a;
+}
+
+html[data-theme="modernx-light"] .intro-modal-hero,
+html[data-theme="modernx-light"] .intro-modal-body,
+html[data-theme="modernx-light"] .welcome-screen-container,
+html[data-theme="modernx-light"] .document-title-pill,
+html[data-theme="glass-light"] .intro-modal-hero,
+html[data-theme="glass-light"] .intro-modal-body,
+html[data-theme="glass-light"] .welcome-screen-container,
+html[data-theme="glass-light"] .document-title-pill {
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+}
+
+html[data-theme$="-light"] .intro-tabs-bar {
+  background: #f0f0ee;
+  border-bottom-color: #dedbd4;
+}
+
+html[data-theme$="-light"] .intro-tab-btn {
+  color: #4b4b52;
+}
+
+html[data-theme$="-light"] .intro-tab-btn:hover {
+  color: #18181b;
+  background: rgba(41, 28, 53, 0.05);
+}
+
+html[data-theme$="-light"] .intro-tab-btn.active {
+  color: #291c35;
+  background: rgba(199, 152, 104, 0.16);
+  border-bottom-color: #a87942;
+}
+
+html[data-theme$="-light"] .intro-modal-close {
+  color: #64748b;
+}
+
+html[data-theme$="-light"] .intro-modal-close:hover {
+  color: #18181b;
+  background: rgba(41, 28, 53, 0.06);
+}
+
+html[data-theme$="-light"] .intro-action-card:hover .intro-card-action {
+  color: #291c35;
+}
+
+html[data-theme="classic-light"] .intro-footer-actions .btn-ghost,
+html[data-theme="glass-light"] .intro-footer-actions .btn-ghost {
+  color: #d7d3df !important;
+}
+
+html[data-theme="classic-light"] .intro-footer-actions .btn-ghost:hover,
+html[data-theme="glass-light"] .intro-footer-actions .btn-ghost:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="modernx-light"] .intro-modal-footer {
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+}
+
+html[data-theme="modernx-light"] .intro-footer-actions .btn-ghost {
+  color: #475569 !important;
+}
+
+html[data-theme="modernx-light"] .intro-footer-actions .btn-ghost:hover {
+  color: #0f172a !important;
+  background: rgba(15, 23, 42, 0.06) !important;
 }
 
 

@@ -2,7 +2,6 @@ import React, { useRef } from 'react';
 import { useEpub } from '../../context/EpubContext';
 import { isTauri } from '../../services/cloud/webdavClient';
 import { useTranslation } from '../../i18n/I18nContext';
-import { ChronicleLogo } from '../Common/ChronicleLogo';
 import {
   PlusCircle,
   Upload,
@@ -91,9 +90,23 @@ export const WelcomeScreen: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            width: 'auto',
+            height: 'auto',
           }}
         >
-          <ChronicleLogo size={68} mode="raster" glow />
+          <img
+            src="/novalude-logo.png"
+            alt="Novalude — a new opening for every story"
+            className="novalude-lockup novalude-lockup-light"
+            style={{ width: 'min(340px, 72vw)' }}
+          />
+          <img
+            src="/novalude-logo-dark.png"
+            alt=""
+            aria-hidden="true"
+            className="novalude-lockup novalude-lockup-dark"
+            style={{ width: 'min(340px, 72vw)' }}
+          />
         </div>
         <h1 className="welcome-title">{t('welcome.title')}</h1>
         <p className="welcome-subtitle">
@@ -146,7 +159,7 @@ export const WelcomeScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Action 2: Open Chronicle, EPUB, or Markdown */}
+        {/* Action 2: Open Novalude, EPUB, or Markdown */}
         <div
           className="welcome-card welcome-card-secondary"
           onClick={handleOpenClick}

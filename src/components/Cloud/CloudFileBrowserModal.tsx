@@ -631,7 +631,7 @@ export const CloudFileBrowserModal: React.FC<CloudFileBrowserModalProps> = ({ on
                                   color: 'var(--accent-primary)',
                                 }}
                               >
-                                Chronicle
+                                Novalude
                               </span>
                             ) : file.type === 'epub' ? (
                               <span
@@ -726,7 +726,7 @@ export const CloudFileBrowserModal: React.FC<CloudFileBrowserModalProps> = ({ on
                                     handleOpenFile(file);
                                   }}
                                   style={{ padding: '3px 8px', fontSize: '0.75rem' }}
-                                  title="Open this manuscript in Chronicle"
+                                  title="Open this manuscript in Novalude"
                                 >
                                   Open
                                 </button>

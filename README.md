@@ -1,8 +1,10 @@
 <div align="center">
 
-  <img src="docs/assets/chronicle-logo.svg" alt="Chronicle Logo" width="96" height="96" />
+  <img src="public/novalude-mark.png" alt="Novalude Logo" width="180" />
 
-  # Chronicle
+  # Novalude
+
+  *A new opening for every story.* **Novalude** (formerly *Chronicle*) — the name blends *nova* + *prelude*: a new opening.
 
   **The Premier All-in-One Authoring & Publishing Studio for Novelists**
 
@@ -26,16 +28,16 @@
 <br />
 
 <div align="center">
-  <img src="docs/assets/screenshot-editor.png" alt="Chronicle Writing Studio Interface" width="100%" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.5);" />
+  <img src="docs/assets/screenshot-editor.png" alt="Novalude Writing Studio Interface" width="100%" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.5);" />
 </div>
 
 *Note: This software was developed with the assistant of AI. Certain parts of the code have been generated using LLMs. However, the software does not collect any data from the user. The software is open source and free to use. The software is licensed under the AGPL v3 license.*
 
 ---
 
-## 🌟 Why Chronicle?
+## 🌟 Why Novalude?
 
-Writing a novel shouldn't require juggling four separate paid subscriptions. **Chronicle** unifies the entire creative pipeline into one cohesive, distraction-free powerhouse:
+Writing a novel shouldn't require juggling four separate paid subscriptions. **Novalude** unifies the entire creative pipeline into one cohesive, distraction-free powerhouse:
 
 * Replaces **Scrivener** with a fast, modern WYSIWYG chapter binder and dual-view author annotations.
 * Replaces **Vellum** with publication-ready PDF typesetting and standard EPUB 3 exports.
@@ -44,7 +46,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * Replaces paid **TTS proofreaders** with private, on-device Kokoro Text-to-Speech voice audio.
 
 ### 🛡️ Local-First Storage & Optional AI
-* **Zero Telemetry**: Chronicle collects no metrics, no trackers, and has no remote database.
+* **Zero Telemetry**: Novalude collects no metrics, no trackers, and has no remote database.
 * **Optional AI, Disabled by Default**: The Editorial desk offers deterministic Story Check, Threads review, manuscript search, and codex review without a model download. Semantic search requires a separate explicit download of an on-device multilingual E5 model (q8, approximately 135 MB). The local ghostwriter has its own feature and model opt-ins and uses a pinned SmolLM2 model (q8, approximately 140 MB). Threads uses local lexical signals, not a generative language-model review.
 * **Local by Default, Optional Cloud Providers**: **Settings → AI** configures the ghostwriter provider: local ONNX, Google Gemini, OpenRouter, or a custom OpenAI-compatible endpoint. Cloud generation requires separate per-provider consent and an exact destination/body acknowledgment for every request. Semantic search and deterministic analysis remain on-device. API keys stay in browser-local storage and are never included in payload previews, `.chronicle` files, WebDAV sync, or publication exports.
 * **Review Before Changes**: Deterministic analysis and suggestions never rewrite manuscript prose automatically. Codex entries and timeline events are added only after explicit acceptance. Thread comments require a separate action and an exact source match. Ghostwriter generation requires an exact request-payload acknowledgment, then an editable preview and explicit insertion; it never overwrites prose automatically.
@@ -65,7 +67,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 ### 💾 Automatic First Save (Desktop)
 * **New Book** first opens a dialog for the manuscript name, an immediate-save opt-out, and a choice between the default folder and a one-time custom folder. Confirmed desktop manuscripts are then saved to `Documents\Chronicle` by default. Imports and existing manuscripts are not changed.
 * **Settings → Editor → Automatic first save for new manuscripts** configures an optional absolute folder and a filename pattern with `{title}`, `{date}`, `{time}`, and `{unique}` tokens. The default pattern is `{title}-{date}-{time}-{unique}`; a unique suffix is added automatically when `{unique}` is omitted.
-* Chronicle checks for collisions and exclusively creates the new file, so an existing manuscript is never overwritten. If the first save fails, the manuscript stays open and unsaved with a manual **Save** option. Browser versions require manual **Save** and do not use this desktop directory feature.
+* Novalude checks for collisions and exclusively creates the new file, so an existing manuscript is never overwritten. If the first save fails, the manuscript stays open and unsaved with a manual **Save** option. Browser versions require manual **Save** and do not use this desktop directory feature.
 
 ### 💬 Dual-View Author Comments
 * **Side-by-Side & Inline Highlighting**: Select any passage to attach notes, plot questions, or revision reminders using a 6-color palette.
@@ -85,7 +87,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Visual Collision Lanes**: Prevent continuity errors and impossible character overlaps before you finish your draft.
 
 <div align="center">
-  <img src="docs/assets/screenshot-timeline.png" alt="Chronicle Timeline Studio" width="85%" style="border-radius: 10px; margin: 1rem 0;" />
+  <img src="docs/assets/screenshot-timeline.png" alt="Novalude Timeline Studio" width="85%" style="border-radius: 10px; margin: 1rem 0;" />
 </div>
 
 ### 🎼 Musical Studio Foundation
@@ -99,7 +101,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Sensory Location Dossiers**: Capture sight, sound, smell, weather, history, hazards, and connected characters for every setting.
 
 <div align="center">
-  <img src="docs/assets/screenshot-codex.png" alt="Chronicle Codex Studio" width="85%" style="border-radius: 10px; margin: 1rem 0;" />
+  <img src="docs/assets/screenshot-codex.png" alt="Novalude Codex Studio" width="85%" style="border-radius: 10px; margin: 1rem 0;" />
 </div>
 
 ### 🎨 Built-In Book Cover Designer
@@ -114,13 +116,13 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Print PDF**: Automated book formatting with mirror margins, running headers, drop caps, Roman numeral front matter, and proper chapter page breaks.
 * **Standard EPUB 3**: Valid, reflowable EPUB files verified for Amazon Kobo, Kindle, and Apple Books.
 * **Shunn Manuscript Format (DOCX)**: Formats your manuscript strictly according to the industry-standard William Shunn format for literary agent and editor submissions.
-* **Chronicle Project (`.chronicle`)**: Comprehensive project backup preserving all drafts, codex dossiers, timelines, musical acts/scenes/numbers, covers, and author comments in an open ZIP package.
+* **Novalude Project (`.chronicle`)**: Comprehensive project backup preserving all drafts, codex dossiers, timelines, musical acts/scenes/numbers, covers, and author comments in an open ZIP package.
 
 ---
 
 ## 💻 Cross-Platform & Downloads
 
-Chronicle is available as both a native standalone desktop app (Windows & macOS) and an in-browser web app:
+Novalude is available as both a native standalone desktop app (Windows & macOS) and an in-browser web app:
 
 | Platform | Format | Description | Download / Launch |
 | :--- | :--- | :--- | :--- |
@@ -206,7 +208,7 @@ npm run verify:ai-settings
 ```
 Chronicle/
 ├── docs/                     # GitHub Pages presentation site & live Web Studio
-│   ├── app/                  # Compiled in-browser Chronicle Web Studio
+│   ├── app/                  # Compiled in-browser Novalude Web Studio
 │   ├── assets/               # High-res showcase screenshots & brand assets
 │   ├── downloads/            # Staged standalone desktop binaries (Chronicle.exe)
 │   ├── index.html            # Showcase landing page
@@ -246,7 +248,7 @@ Chronicle/
 
 ## 📄 Open File Format (`.chronicle`)
 
-Chronicle believes your stories belong to you forever. A `.chronicle` file is an unencrypted standard ZIP archive that can be opened by any archive utility (7-Zip, PeaZip, Archive Utility):
+Novalude believes your stories belong to you forever. A `.chronicle` file is an unencrypted standard ZIP archive that can be opened by any archive utility (7-Zip, PeaZip, Archive Utility):
 
 ```
 my-novel.chronicle (ZIP)
@@ -267,11 +269,11 @@ Musical data is optional and is written only when present, including while the m
 
 ## 📜 License
 
-Chronicle is proudly free, open-source software licensed under the **GNU Affero General Public License v3 (AGPLv3)**.
+Novalude is proudly free, open-source software licensed under the **GNU Affero General Public License v3 (AGPLv3)**.
 
 You are free to use, modify, and redistribute this software in accordance with the terms of the GNU AGPLv3. See the [LICENSE](LICENSE) file for the full license text.
 
-*Note: You retain 100% intellectual property ownership and commercial rights over every book, manuscript, and story you produce using Chronicle.*
+*Note: You retain 100% intellectual property ownership and commercial rights over every book, manuscript, and story you produce using Novalude.*
 
 ---
 

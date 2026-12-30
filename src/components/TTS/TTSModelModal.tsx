@@ -279,7 +279,7 @@ export const TTSModelModal: React.FC = () => {
                   )}
                 </div>
                 <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                  By default, Chronicle automatically selects the highest-quality <strong>Natural / Neural</strong> voice on your computer. You can override it with any installed voice:
+                  By default, Novalude automatically selects the highest-quality <strong>Natural / Neural</strong> voice on your computer. You can override it with any installed voice:
                 </p>
 
                 <select

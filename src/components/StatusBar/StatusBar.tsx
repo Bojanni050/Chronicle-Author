@@ -204,7 +204,7 @@ export const StatusBar: React.FC = () => {
           </>
         ) : (
           <div className="status-item" style={{ opacity: 0.7 }}>
-            <span>Chronicle Authoring Suite</span>
+            <span>Novalude Authoring Suite</span>
           </div>
         )}
       </div>

@@ -318,7 +318,7 @@ export const SaveAsModal: React.FC<SaveAsModalProps> = ({ onClose }) => {
               autoFocus
             />
             <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.2rem', display: 'block' }}>
-              Will be saved in Chronicle master format, preserving all chapters, character profiles, settings codex, timelines, and assets.
+              Will be saved in Novalude master format, preserving all chapters, character profiles, settings codex, timelines, and assets.
             </span>
           </div>
 

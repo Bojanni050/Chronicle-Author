@@ -164,7 +164,7 @@ export const Header: React.FC = () => {
 
             <div
               className="brand-badge brand-badge-clickable"
-              title="Chronicle Minimalist Mode • Distraction-free authoring"
+              title="Novalude Minimalist Mode • Distraction-free authoring"
               style={{ cursor: 'default' }}
             >
               <Feather size={16} style={{ color: 'var(--accent-primary)' }} />
@@ -302,7 +302,7 @@ export const Header: React.FC = () => {
               style={{ cursor: 'pointer' }}
             >
               <ChronicleLogo size={22} glow />
-              <span className="brand-text">Chronicle</span>
+              <span className="brand-text brand-text-novalude">Novalude</span>
             </div>
 
             {book && (

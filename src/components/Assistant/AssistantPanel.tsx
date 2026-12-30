@@ -561,7 +561,7 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
         <div className="assistant-brand-row">
           <div className="assistant-brand-mark"><Sparkles size={18} /></div>
           <div className="assistant-heading-copy">
-            <span className="assistant-eyebrow">Chronicle / Editorial desk</span>
+            <span className="assistant-eyebrow">Novalude / Editorial desk</span>
             <h2>{t('panelTitle')}</h2>
             <p>{t('panelSubtitle')}</p>
           </div>

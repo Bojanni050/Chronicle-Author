@@ -1300,7 +1300,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setLatestRelease(res);
             showNotification(
               'update',
-              `A new version of Chronicle (${res.latestVersion}) is available!`,
+              `A new version of Novalude (${res.latestVersion}) is available!`,
               {
                 label: 'View Update',
                 onClick: () => openSettings('updates'),
@@ -2060,7 +2060,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             saveDesktopSession(nativePath, projectBook.chapters[0]?.id || null);
           }
           recordToLibrary(projectBook, 'local', nativePath || null, null, null, 'chronicle');
-          showNotification('success', `Opened Chronicle "${projectBook.metadata.title}" successfully!`);
+          showNotification('success', `Opened Novalude "${projectBook.metadata.title}" successfully!`);
         } else if (isMarkdownFile(file) || isDocxFile(file)) {
           const isDocx = isDocxFile(file);
           const importedBook = isDocx
@@ -2279,7 +2279,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             const chTitle = ch?.title ? ` at "${ch.title}"` : '';
             showNotification('info', `Resumed "${projectBook.metadata.title}"${chTitle}`);
           } else {
-            showNotification('success', `Opened Chronicle "${projectBook.metadata.title}" successfully!`);
+            showNotification('success', `Opened Novalude "${projectBook.metadata.title}" successfully!`);
           }
         } else if (isMarkdownFile(fileName) || isDocxFile(fileName)) {
           const isDocx = isDocxFile(fileName);
@@ -3498,7 +3498,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             const chTitle = ch?.title ? ` at "${ch.title}"` : '';
             showNotification('info', `Resumed "${projectBook.metadata.title}"${chTitle} from WebDAV cloud`);
           } else {
-            showNotification('success', `Opened Chronicle "${projectBook.metadata.title}" from WebDAV!`);
+            showNotification('success', `Opened Novalude "${projectBook.metadata.title}" from WebDAV!`);
           }
         } else if (isMarkdownFile(formatName) || isDocxFile(formatName)) {
           const isDocx = isDocxFile(formatName);
@@ -4100,7 +4100,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               const res = await saveFileWithDialog(
                 downloadName,
                 {
-                  name: 'Chronicle Project',
+                  name: 'Novalude Project',
                   extensions: ['chronicle'],
                   mimeType: 'application/x-chronicle+zip',
                 },

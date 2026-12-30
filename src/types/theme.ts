@@ -45,7 +45,7 @@ export const UI_THEMES: ThemeOption[] = [
     id: 'classic-dark',
     name: 'Classic - Dark',
     tagline: 'Nocturnal Sanctuary & Warm Gold (Default)',
-    description: 'Literary dark aesthetic inspired by the Chronicle showcase, featuring candlelight gold accents, restrained architectural corners, and warm tactile surfaces.',
+    description: 'Literary dark aesthetic inspired by the Novalude showcase, featuring candlelight gold accents, restrained architectural corners, and warm tactile surfaces.',
     accent: '#e6be75',
     bgPreview: '#080a10',
     surfacePreview: '#131625',

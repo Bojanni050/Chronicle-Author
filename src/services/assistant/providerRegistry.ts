@@ -7,7 +7,7 @@ import type {
 
 export const DETERMINISTIC_ASSISTANT_PROVIDER: AssistantProviderDescriptor = {
   id: 'deterministic-local',
-  name: 'Chronicle deterministic analysis',
+  name: 'Novalude deterministic analysis',
   kind: 'deterministic',
   processingLocation: 'device',
   capabilities: ['search', 'analyze', 'suggest'],

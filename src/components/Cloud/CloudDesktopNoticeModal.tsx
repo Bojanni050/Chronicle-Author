@@ -99,7 +99,7 @@ export const CloudDesktopNoticeModal: React.FC<CloudDesktopNoticeModalProps> = (
                 lineHeight: 1.45,
               }}
             >
-              WebDAV cloud sync is available exclusively in the native desktop version of Chronicle.
+              WebDAV cloud sync is available exclusively in the native desktop version of Novalude.
             </p>
           </div>
 

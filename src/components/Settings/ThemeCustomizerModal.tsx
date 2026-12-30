@@ -684,10 +684,10 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({
                       fontWeight: 900,
                     }}
                   >
-                    C
+                    N
                   </div>
                   <span style={{ fontSize: '0.76rem', fontWeight: 700, color: palette.textPrimary }}>
-                    Chronicle
+                    Novalude
                   </span>
                 </div>
 

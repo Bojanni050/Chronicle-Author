@@ -1,6 +1,6 @@
-# Chronicle Studio — User Interface Guide & Handbook
+# Novalude Studio — User Interface Guide & Handbook
 
-Welcome to the **Chronicle Studio User Interface Handbook**. Chronicle is a unified, local-first authoring, worldbuilding, and publishing suite for novelists, storytellers, and long-form prose writers, with optional editorial AI tools.
+Welcome to the **Novalude Studio User Interface Handbook** (formerly *Chronicle Studio*). Novalude — from *nova* + *prelude*, "a new opening" — is a unified, local-first authoring, worldbuilding, and publishing suite for novelists, storytellers, and long-form prose writers, with optional editorial AI tools.
 
 This handbook details how to navigate the studio, customize your writing environment, switch between **Studio**, **Minimalist**, and **Typewriter Zen** modes, construct multi-strand narrative timelines, analyze cast heatmaps, and produce publication-ready books.
 
@@ -25,7 +25,7 @@ This handbook details how to navigate the studio, customize your writing environ
 ## Chapter 1: Getting Started
 
 ### Local-First Architecture & Optional AI
-* **Zero Telemetry**: Chronicle collects no metrics, has no trackers, and maintains no remote database.
+* **Zero Telemetry**: Novalude collects no metrics, has no trackers, and maintains no remote database.
 * **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search and the local ghostwriter each require their own explicit feature and model opt-ins. Threads uses deterministic lexical signals, not a generative language-model review.
 * **Local by Default, Optional Cloud Providers**: **Settings → AI** lets you choose local ONNX, Google Gemini, OpenRouter, or a custom OpenAI-compatible endpoint for the ghostwriter. Cloud generation requires per-provider consent and exact destination/body acknowledgment for every request. Semantic search and deterministic analysis remain on-device. API keys and derived data stay in local browser storage rather than project files, WebDAV sync, or publication exports.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
@@ -33,7 +33,7 @@ This handbook details how to navigate the studio, customize your writing environ
 
 ### Creating or Loading Manuscripts
 1. **Starting with the Sample Manuscript**:
-   When launching Chronicle, click **"Open Sample Project"** on the welcome dialog to load a complete pre-configured edition of *Alice's Adventures in Wonderland*, populated with chapters, character profiles, narrative timeline beats, and cast heatmaps.
+   When launching Novalude, click **"Open Sample Project"** on the welcome dialog to load a complete pre-configured edition of *Alice's Adventures in Wonderland*, populated with chapters, character profiles, narrative timeline beats, and cast heatmaps.
 2. **New Blank Book**:
    Click **"New Project"** to initialize a clean manuscript structure with an initial chapter.
 3. **Importing Existing Books**:
@@ -43,13 +43,13 @@ This handbook details how to navigate the studio, customize your writing environ
 
 ## Chapter 2: The Studio Interface & Navigation
 
-![Chronicle Studio Interface](docs/assets/guide/01-studio-mode.png)
+![Novalude Studio Interface](docs/assets/guide/01-studio-mode.png)
 *Figure 2.1: The default Studio Mode workspace featuring the Top View Switcher tabs, Chapter Binder on the left, WYSIWYG writing canvas in the center, and live session word telemetry at the bottom.*
 
 The workspace is organized into four main areas:
 
 ### 1. Top Navigation Bar & 3 Core Workspaces
-Chronicle consolidates the authoring journey into **3 Primary Workspaces**, each paired with a dedicated contextual sub-navigation bar:
+Novalude consolidates the authoring journey into **3 Primary Workspaces**, each paired with a dedicated contextual sub-navigation bar:
 
 * **`✍️ Write` (Creative Authoring Workspace)**:
   * **Editor**: Manuscript drafting with the WYSIWYG rich text canvas, HTML source editor, and chapter binder.
@@ -88,7 +88,7 @@ Chronicle consolidates the authoring journey into **3 Primary Workspaces**, each
 
 ## Chapter 3: Distraction-Free Modes: Studio, Minimalist & Typewriter Zen
 
-Writing requires different mental states depending on whether you are structuring scenes, reviewing comments, or drafting prose in deep flow. Chronicle provides three calibrated focus tiers:
+Writing requires different mental states depending on whether you are structuring scenes, reviewing comments, or drafting prose in deep flow. Novalude provides three calibrated focus tiers:
 
 | Mode | Shortcut | Best For | Key Features |
 | :--- | :--- | :--- | :--- |
@@ -103,7 +103,7 @@ Conceals the chapter binder, secondary toolbars, and status bar, presenting an e
 *Figure 3.1: Minimalist Mode active with hidden toolbars, distraction-free canvas, and an unobtrusive Exit Minimalist button.*
 
 ### Typewriter Zen Mode (`Alt+Z`)
-Zen Mode is Chronicle's ultimate deep-work environment. It completely unmounts all window borders, headers, toolbars, and menus for a 100% distraction-free writing flow.
+Zen Mode is Novalude's ultimate deep-work environment. It completely unmounts all window borders, headers, toolbars, and menus for a 100% distraction-free writing flow.
 
 ![Typewriter Zen Mode](docs/assets/guide/03-zen-mode.png)
 *Figure 3.2: Zen Mode active. Pure zero UI while typing, centered typewriter eye-level lock, and surrounding paragraph dimming.*
@@ -119,7 +119,7 @@ Zen Mode is Chronicle's ultimate deep-work environment. It completely unmounts a
    Conceals margin comment cards and highlighted spans so editorial review notes do not disrupt drafting momentum.
 
 > **Tip: Auto-Switch on Typing**  
-> In `Settings > Appearance`, enable **"Switch to Zen Mode on typing"**. Chronicle will automatically transition into Zen mode the moment you begin typing in the manuscript, and return to Studio mode when you press `Esc`.
+> In `Settings > Appearance`, enable **"Switch to Zen Mode on typing"**. Novalude will automatically transition into Zen mode the moment you begin typing in the manuscript, and return to Studio mode when you press `Esc`.
 
 ---
 
@@ -131,7 +131,7 @@ Press `Ctrl+,` or click the gear icon in the header to open the expanded Setting
 *Figure 4.1: The Appearance Settings section with workspace mode options, Zen mechanics toggles, and shortcut references.*
 
 ### Decoupled UI Themes vs. Manuscript Canvas Paper Tones
-Chronicle decouples your studio application chrome theme from your writing canvas paper tone:
+Novalude decouples your studio application chrome theme from your writing canvas paper tone:
 
 ![Settings Themes Tab](docs/assets/guide/05-settings-themes.png)
 *Figure 4.2: The Themes Settings section featuring live UI theme previews and manuscript paper tone presets.*
@@ -158,9 +158,9 @@ Open **Settings → Editor → Automatic first save for new manuscripts** to con
 
 * **Enabled**: On by default in the desktop app; the browser version always requires manual **Save**.
 * **Manuscript folder**: Leave empty for the native `Documents\Chronicle` directory, or enter/browse to an absolute custom directory.
-* **Filename pattern**: The default is `{title}-{date}-{time}-{unique}`. Available tokens are `{title}` (sanitized manuscript title), `{date}` (`YYYY-MM-DD`), `{time}` (`HH-MM`), and `{unique}` (a random unique suffix). If you omit `{unique}`, Chronicle appends a unique suffix automatically. The `.chronicle` extension is added exactly once.
+* **Filename pattern**: The default is `{title}-{date}-{time}-{unique}`. Available tokens are `{title}` (sanitized manuscript title), `{date}` (`YYYY-MM-DD`), `{time}` (`HH-MM`), and `{unique}` (a random unique suffix). If you omit `{unique}`, Novalude appends a unique suffix automatically. The `.chronicle` extension is added exactly once.
 
-Chronicle checks the destination before writing and uses an exclusive create operation, so two manuscripts with the same title receive different files and an existing file is never overwritten. If the first save fails, the new manuscript remains open and marked as unsaved; use **Save** to choose another location after correcting the folder or permissions.
+Novalude checks the destination before writing and uses an exclusive create operation, so two manuscripts with the same title receive different files and an existing file is never overwritten. If the first save fails, the new manuscript remains open and marked as unsaved; use **Save** to choose another location after correcting the folder or permissions.
 
 ### Private WebDAV Cloud Storage
 Configure automatic synchronization to your own self-hosted Nextcloud, ownCloud, Fastmail, or custom WebDAV server with zero monthly cloud fees and end-to-end credential privacy.
@@ -186,7 +186,7 @@ Click the **"Timeline"** tab to open the multi-strand narrative plotting matrix.
 *Figure 5.2: Story Event editing dialog showing title, duration, track lane assignment, narrative description, and linked characters.*
 
 > **Continuity & Collision Prevention**:  
-> By distributing parallel plotlines across multiple horizontal lanes, Chronicle makes impossible character overlaps instantly visible—such as a character appearing in two distant places at the same time.
+> By distributing parallel plotlines across multiple horizontal lanes, Novalude makes impossible character overlaps instantly visible—such as a character appearing in two distant places at the same time.
 
 ---
 
@@ -237,7 +237,7 @@ Publication-accurate reading view with customizable column widths (560px to 1080
 Catch clumsy phrasing, dialogue cadence hitches, and typos by listening to your prose read aloud by state-of-the-art Kokoro neural voice models running directly in your browser via WebGPU and WebAssembly. No text is ever transmitted over the network.
 
 ### 3. Built-In Graphic Book Cover Designer
-Click the **"Cover"** tab to design publication-grade ebook covers directly inside Chronicle without external graphics tools.
+Click the **"Cover"** tab to design publication-grade ebook covers directly inside Novalude without external graphics tools.
 
 ![Book Cover Designer](docs/assets/guide/11-cover-designer.png)
 *Figure 8.2: Built-in Book Cover Designer showing title typography controls, genre emblems, color palettes, and high-resolution export.*
@@ -254,7 +254,7 @@ Click **"Export Hub"** in the header toolbar to generate bookstore-ready files:
 * **Print PDF Typesetter**: Formatted for physical print-on-demand (6x9, 5.5x8.5, A4, Letter). Features automated mirror margins, running headers, Roman numeral front matter, scaled drop caps, full chapter illustration support (with aspect-ratio preservation and captions), and clean vector data tables (with automatic column width distribution, header repeats across page breaks, and cell borders).
 * **Standard EPUB 3**: Verified, reflowable EPUB 3 ebooks passing EpubCheck validation for Amazon Kindle, Apple Books, and Kobo.
 * **William Shunn DOCX**: Submission-ready Word document adhering strictly to the industry-standard William Shunn manuscript guidelines required by literary agents and traditional publishers.
-* **Chronicle Project (`.chronicle`)**: Comprehensive portable ZIP package containing all drafts, codex dossiers, timelines, covers, and author comments.
+* **Novalude Project (`.chronicle`)**: Comprehensive portable ZIP package containing all drafts, codex dossiers, timelines, covers, and author comments.
 
 ### Configurable Print PDF Settings & Layout Setup
 Clicking **"Print-Ready Vector PDF (.pdf)"** launches the **PDF Book Typesetting & Print Setup** modal. Every setting is automatically saved to your workspace preferences:
@@ -262,7 +262,7 @@ Clicking **"Print-Ready Vector PDF (.pdf)"** launches the **PDF Book Typesetting
 1. **Include Cover Page** (`includeCover`):
    Toggle whether your manuscript's graphic book cover (designed in the Cover tab or imported) is rendered as the first page of the printed book.
 2. **Automatically Add Chapter Titles** (`includeChapterTitles`):
-   When enabled, Chronicle automatically typesets standardized chapter headings (e.g., *Chapter 1: Down the Rabbit Hole*) at the head of each chapter page. If your chapter drafts already contain custom stylized titles in the manuscript body, disable this option to prevent duplicate headings.
+   When enabled, Novalude automatically typesets standardized chapter headings (e.g., *Chapter 1: Down the Rabbit Hole*) at the head of each chapter page. If your chapter drafts already contain custom stylized titles in the manuscript body, disable this option to prevent duplicate headings.
 3. **Include `~ • ~` Decorative Ornament** (`includeOrnament`):
    Controls whether the classic ornamental flourish (`~ • ~`) is displayed beneath chapter titles and at scene break dividers.
 4. **Include Publish Date** (`includePubDate`):
@@ -288,7 +288,7 @@ Clicking **"Print-Ready Vector PDF (.pdf)"** launches the **PDF Book Typesetting
 | <kbd>Alt+Z</kbd> | Toggle Typewriter Zen Mode (zero UI deep-work immersion) | Global |
 | <kbd>Esc</kbd> | Quick Exit from Zen Mode / Close any open modal dialog | Global |
 | <kbd>Ctrl+S</kbd> | Save Manuscript & Project Backup (Local / Cloud) | Global |
-| <kbd>Ctrl+O</kbd> | Open File / Import EPUB or Chronicle Project | Global |
+| <kbd>Ctrl+O</kbd> | Open File / Import EPUB or Novalude Project | Global |
 | <kbd>Ctrl+,</kbd> | Open Settings & Preferences Dialog | Global |
 | <kbd>Ctrl+\</kbd> | Toggle Chapter Binder Sidebar Visibility | Write View |
 | <kbd>Ctrl+B</kbd> | Bold text formatting | Editor |
@@ -313,13 +313,13 @@ Run the deterministic rules to review possible eye-color conflicts, shared names
 ### Threads
 Choose **Analyze story threads** to review two conservative, deterministic candidate types: explicit promise/setup language without a later matching payoff, and codex characters with a configurable number of consecutive narrative chapters without a unique name or alias match. Chapter headings and shared aliases are not treated as proof of presence. This is not a full AI understanding of plot or character arcs.
 
-Every candidate has a confidence level and supporting source passages. **Dismiss** only hides the candidate for the session and never changes the book. To save a note, edit it and choose **Make comment**. Chronicle requires an exact, unambiguous source match, then uses the normal comment action to add the note and highlight without changing the readable prose. Deterministic comment IDs prevent duplicate creation.
+Every candidate has a confidence level and supporting source passages. **Dismiss** only hides the candidate for the session and never changes the book. To save a note, edit it and choose **Make comment**. Novalude requires an exact, unambiguous source match, then uses the normal comment action to add the note and highlight without changing the readable prose. Deterministic comment IDs prevent duplicate creation.
 
 ### Codex Review
 Generate extractive candidates for characters, locations, aliases, and timeline events. Edit the proposed fields, then explicitly **Accept** or **Reject** each item. Rejecting never changes the book. Accepting uses the normal character, location, or timeline actions and is saved with the project.
 
 ### Optional Local Semantic Model
-Semantic search is disabled until you choose **Download & enable semantic search**. Chronicle then downloads the pinned `Xenova/multilingual-e5-small` revision in q8 form, approximately 135 MB including the tokenizer, from Hugging Face. This request is for model files only; manuscript text is not included. Inference uses WebGPU when available and WASM otherwise. Subsequent loads use the browser cache when available.
+Semantic search is disabled until you choose **Download & enable semantic search**. Novalude then downloads the pinned `Xenova/multilingual-e5-small` revision in q8 form, approximately 135 MB including the tokenizer, from Hugging Face. This request is for model files only; manuscript text is not included. Inference uses WebGPU when available and WASM otherwise. Subsequent loads use the browser cache when available.
 
 Derived embeddings are stored separately in IndexedDB and are never included in `.chronicle` files or publication exports. **Delete model & local indexes** removes the downloaded model and derived indexes after confirmation; accepted codex entries are not removed.
 
@@ -328,12 +328,12 @@ Open **Settings → AI** (or press `Ctrl+,` and choose **AI**) to choose the gho
 
 Saving settings only stores the configuration in this browser and makes no network request. API keys are kept in browser-local storage, are never shown in payload previews, and are not included in `.chronicle` files, WebDAV sync, or publication exports. Custom remote endpoints must use HTTPS; HTTP is allowed only for `localhost`, `127.0.0.1`, or `::1`. Browser endpoints must permit CORS, while the desktop app uses its native HTTP client.
 
-Each cloud provider has a separate consent checkbox. Consent allows Chronicle to send only the exact payload you subsequently acknowledge in the Ghostwriter tab; optional chapter context can contain manuscript text. Semantic search, Story Check, Threads, and Codex Review always remain on-device.
+Each cloud provider has a separate consent checkbox. Consent allows Novalude to send only the exact payload you subsequently acknowledge in the Ghostwriter tab; optional chapter context can contain manuscript text. Semantic search, Story Check, Threads, and Codex Review always remain on-device.
 
 ### Ghostwriter
-The **Ghostwriter** tab is separately disabled by default. Enabling the tab downloads nothing and contacts no provider. With **Local ONNX** selected, choose **Download & enable local ghostwriter** to opt in to the pinned `onnx-community/SmolLM2-135M-Instruct-ONNX` revision `b8a5c0f183b78c55955a5364f610c36668b5e681`, in q8 form at approximately 140 MB. The download request contains model/runtime files only, not your instruction or manuscript. Inference uses WebGPU when available and WASM otherwise. With a cloud provider selected, Chronicle uses the model, endpoint, and consent saved in **Settings → AI**.
+The **Ghostwriter** tab is separately disabled by default. Enabling the tab downloads nothing and contacts no provider. With **Local ONNX** selected, choose **Download & enable local ghostwriter** to opt in to the pinned `onnx-community/SmolLM2-135M-Instruct-ONNX` revision `b8a5c0f183b78c55955a5364f610c36668b5e681`, in q8 form at approximately 140 MB. The download request contains model/runtime files only, not your instruction or manuscript. Inference uses WebGPU when available and WASM otherwise. With a cloud provider selected, Novalude uses the model, endpoint, and consent saved in **Settings → AI**.
 
-1. Enter an instruction and optionally include the current chapter as context. Chronicle uses at most the latest 12,000 context characters; you can exclude chapter context entirely.
+1. Enter an instruction and optionally include the current chapter as context. Novalude uses at most the latest 12,000 context characters; you can exclude chapter context entirely.
 2. Open **Review exact request payload** and acknowledge the exact destination and body. For cloud providers, the preview includes the endpoint, model, credential type, and exact `bodyJson`, but never the API key. Editing the instruction, context, or provider settings revokes that acknowledgment. Generation remains disabled until the provider is configured, its required opt-in/consent is present, and the exact acknowledgment matches.
 3. Generate, then edit or clear the plain-text preview. Local generation uses local files only and does not fetch model/runtime files during inference. Cloud generation sends only the acknowledged body to the acknowledged endpoint, with the API key confined to its authorization header. Nothing is inserted automatically, and generated text is HTML-escaped when converted to editor paragraphs.
 4. Choose **Insert into chapter** explicitly. **After current paragraph** preserves a non-collapsed selection and inserts after the current block; **At chapter end** appends instead. Invalid or outside selections fall back to chapter end. Insertion uses the normal chapter-update action and never nests generated paragraphs inside an existing paragraph or comment highlight.
@@ -346,7 +346,7 @@ The **Ghostwriter** tab is separately disabled by default. Enabling the tab down
 
 Open **Knowledge Base → Musical** to plan a musical without changing the manuscript's normal chapter editor. Musical mode is opt-in for each book; ordinary novels keep their existing views and file format.
 
-1. **Enable musical mode**. Chronicle creates a first act and registers the existing chapters as scenes. It does not copy or replace chapter text.
+1. **Enable musical mode**. Novalude creates a first act and registers the existing chapters as scenes. It does not copy or replace chapter text.
 2. **Organize acts**. Add and rename acts, then use each scene's act selector to assign it. Deleting an act keeps its scenes and numbers but marks the scenes as unassigned.
 3. **Open a scene**. Use the pencil button beside a chapter to jump directly to that chapter in the normal editor.
 4. **Add musical numbers**. Give a number a title and optionally link it to a scene. Its act badge follows the scene's assignment. If a linked chapter is deleted, the number is preserved but becomes unassigned.
@@ -356,4 +356,4 @@ New chapters appear as unassigned scenes automatically. When you save a `.chroni
 
 ---
 
-*Chronicle is open-source under the AGPLv3 License. Built for writers who stay in control of their words.*
+*Novalude is open-source under the AGPLv3 License. Built for writers who stay in control of their words.*

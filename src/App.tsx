@@ -275,7 +275,7 @@ const AppContent: React.FC = () => {
         <div className="global-drag-overlay">
           <Upload size={64} color="#ffffff" style={{ marginBottom: '1rem' }} />
           <h2 style={{ fontSize: '1.8rem', fontWeight: 700, color: '#ffffff' }}>
-            Drop Chronicle project, EPUB, DOCX, or Markdown file here to open
+            Drop Novalude project, EPUB, DOCX, or Markdown file here to open
           </h2>
         </div>
       )}
