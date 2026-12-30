@@ -467,7 +467,7 @@
         </div>
 
         <p class="guide-p">
-          Chronicle is an all-in-one authoring and publishing suite for novelists, storytellers, and long-form prose writers. Projects use <strong>local-first, open file formats</strong>, with optional WebDAV sync to a server you choose. Editorial AI tools are optional and disabled by default. This release includes deterministic analysis and an opt-in on-device semantic model; no cloud AI provider is configured.
+          Chronicle is an all-in-one authoring and publishing suite for novelists, storytellers, and long-form prose writers. Projects use <strong>local-first, open file formats</strong>, with optional WebDAV sync to a server you choose. Editorial AI tools are optional and disabled by default. This release includes deterministic analysis plus separately opted-in on-device semantic search and ghostwriting; no cloud AI provider is configured.
         </p>
 
         <div class="guide-grid-2">
@@ -1109,11 +1109,11 @@
         <div class="guide-chapter-header">
           <span class="chapter-eyebrow">Chapter 12</span>
           <h2 class="chapter-heading">Optional Editorial Desk</h2>
-          <span class="chapter-subhead">Evidence-linked search, Story Check, Threads, and codex review</span>
+          <span class="chapter-subhead">Evidence-linked review, local semantic search, and explicit ghostwriter insertion</span>
         </div>
 
         <p class="guide-p">
-          Open <strong>Editorial desk</strong> from the editor toolbar. AI tools are disabled by default. Enabling the deterministic tools downloads no model and transmits no manuscript text. No cloud AI provider or generative ghostwriter is configured in this release.
+          Open <strong>Editorial desk</strong> from the editor toolbar. AI tools are disabled by default. Enabling the deterministic tools downloads no model and transmits no manuscript text. Semantic search and the local ghostwriter require separate feature and model opt-ins. No cloud AI provider is configured in this release.
         </p>
 
         <div class="guide-grid-2">
@@ -1145,6 +1145,18 @@
             <h3 class="guide-card-title">Optional Local Semantic Model</h3>
             <p class="guide-card-desc">
               Semantic search requires a separate explicit download of the pinned multilingual E5 q8 model, approximately 135 MB including the tokenizer. Hugging Face receives a model-file request only, not manuscript text. Inference uses WebGPU or WASM, and derived embeddings remain in local IndexedDB rather than project files or exports.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3 class="guide-card-title">Local Ghostwriter</h3>
+            <p class="guide-card-desc">
+              Enable the Ghostwriter tab and separately choose Download &amp; enable local ghostwriter to fetch the pinned <code>onnx-community/SmolLM2-135M-Instruct-ONNX</code> revision <code>b8a5c0f183b78c55955a5364f610c36668b5e681</code> in q8 form, approximately 140 MB. Enabling the tab alone downloads nothing.
+            </p>
+            <p class="guide-card-desc">
+              Enter an instruction and optionally include at most the latest 12,000 characters of the current chapter. Review and acknowledge the exact JSON payload; editing the instruction or context revokes acknowledgment. Generation then runs from local files with WebGPU or WASM and fetches no model/runtime files during inference.
+            </p>
+            <p class="guide-card-desc">
+              Edit or clear the plain-text preview before choosing Insert into chapter. Generated text is HTML-escaped. Insert explicitly after the current paragraph while preserving a non-collapsed selection, or at chapter end; invalid selections fall back to chapter end. Nothing overwrites prose automatically, and generated paragraphs are not nested inside existing paragraphs or comment highlights. Disable ghostwriter clears its settings and unloads the model; Delete local model requires confirmation and removes only ghostwriter cache data.
             </p>
           </div>
         </div>

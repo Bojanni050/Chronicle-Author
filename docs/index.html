@@ -70,8 +70,8 @@
             "name": "Petre Popescu"
           },
           "featureList": [
-            "Optional AI, Disabled by Default. Deterministic Editorial Tools and Opt-In On-Device Semantic Search",
-            "Evidence-Linked Story Check, Deterministic Threads Review, Manuscript Search and Codex Review",
+            "Optional AI, Disabled by Default. Deterministic Editorial Tools and Separate Opt-In On-Device Semantic Search and Ghostwriting",
+            "Evidence-Linked Story Check, Deterministic Threads Review, Manuscript Search, Codex Review and Editable Local Ghostwriter Previews",
             "Typewriter Zen Mode with Vertical Eye-Level Centering, Spotlight Dimming & Ghost HUD",
             "Version Snapshots & Git-Style Diff Studio with 1-Click Paragraph & Word-Level Restore",
             "Interactive Cast Presence Heatmap Matrix for Chapter-by-Chapter Character Tracking",
@@ -1966,12 +1966,15 @@
           <div class="faq-answer">
             <p>
               <strong>AI is optional and disabled by default.</strong> The Editorial desk provides deterministic
-              Story Check, deterministic Threads review, manuscript search, and codex review. Threads identifies
-              review candidates for open promises and character absences; it is not a generative language-model review.
-              Semantic search requires an explicit download of an on-device multilingual E5 embedding model.
-              No cloud AI provider or generative ghostwriter is configured
-              in this release. Model files are fetched from Hugging Face only after opt-in; manuscript text is not
-              included, and derived embeddings remain in local storage. Kokoro voice synthesis also remains optional
+              Story Check, deterministic Threads review, manuscript search, and codex review without a model download.
+              Threads identifies review candidates for open promises and character absences; it is not a generative
+              language-model review. Semantic search and the local ghostwriter have separate feature and model opt-ins.
+              Semantic search uses an on-device multilingual E5 embedding model; the ghostwriter uses a pinned q8
+              SmolLM2 model of approximately 140 MB. Ghostwriting requires an exact local-payload acknowledgment,
+              an editable preview, and explicit insertion after the current paragraph or at chapter end.
+              No cloud AI provider is configured in this release. Model files are fetched from Hugging Face only
+              after opt-in; manuscript text is not included in those download requests. Embeddings and generation
+              remain on-device, and derived data stays in local storage. Kokoro voice synthesis also remains optional
               and on-device.
             </p>
           </div>

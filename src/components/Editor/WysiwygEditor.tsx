@@ -32,8 +32,9 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/I18nContext';
 import { useAssistantTranslation } from '../../i18n/assistantTranslations';
-import type { SourceNavigationRequest } from '../../types/assistant';
+import type { GhostwriterInsertRequest, SourceNavigationRequest } from '../../types/assistant';
 import { createManuscriptSnapshot } from '../../services/assistant/manuscriptSnapshotService';
+import { insertGhostwriterText } from '../../services/assistant/ghostwriterInsertService';
 import { highlightManuscriptSource } from '../../services/assistant/sourceNavigator';
 import { SplitChapterModal } from './SplitChapterModal';
 import { TextColorPicker } from './TextColorPicker';
@@ -410,6 +411,8 @@ interface WysiwygEditorProps {
   onToggleAssistant: () => void;
   assistantSourceRequest: SourceNavigationRequest | null;
   onAssistantSourceHandled: () => void;
+  ghostwriterInsertRequest: GhostwriterInsertRequest | null;
+  onGhostwriterInsertHandled: () => void;
 }
 
 export const WysiwygEditor: React.FC<WysiwygEditorProps> = ({
@@ -417,6 +420,8 @@ export const WysiwygEditor: React.FC<WysiwygEditorProps> = ({
   onToggleAssistant,
   assistantSourceRequest,
   onAssistantSourceHandled,
+  ghostwriterInsertRequest,
+  onGhostwriterInsertHandled,
 }) => {
   const {
     activeChapter,
@@ -455,6 +460,7 @@ export const WysiwygEditor: React.FC<WysiwygEditorProps> = ({
 
   const editorRef = useRef<HTMLDivElement>(null);
   const lastAssistantRequestRef = useRef<number | null>(null);
+  const lastGhostwriterRequestRef = useRef<number | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [selectedText, setSelectedText] = useState<string>('');
   const [currentAlign, setCurrentAlign] = useState<'left' | 'center' | 'right' | 'justify'>('left');
@@ -642,6 +648,47 @@ export const WysiwygEditor: React.FC<WysiwygEditorProps> = ({
     onAssistantSourceHandled,
     showNotification,
     tAssistant,
+  ]);
+
+  useEffect(() => {
+    const request = ghostwriterInsertRequest;
+    if (!request || lastGhostwriterRequestRef.current === request.requestId) return;
+    if (!activeChapter || request.chapterId !== activeChapter.id || !editorRef.current) {
+      onGhostwriterInsertHandled();
+      return;
+    }
+
+    lastGhostwriterRequestRef.current = request.requestId;
+    try {
+      if (!request.text.trim()) throw new Error(tAssistant('ghostwriterInsertError'));
+      const result = insertGhostwriterText(
+        editorRef.current,
+        request.text,
+        request.mode,
+        selectedRangeRef.current
+      );
+      const cleanedHtml = cleanTransientEditorMarkup(result.html);
+      lastSelfUpdatedHtmlRef.current = cleanedHtml;
+      updateChapterContent(activeChapter.id, cleanedHtml);
+      selectedRangeRef.current = null;
+      const selection = window.getSelection();
+      if (selection && result.caretRange) {
+        selection.removeAllRanges();
+        selection.addRange(result.caretRange);
+      }
+      showNotification('success', tAssistant('ghostwriterInsertedNotice'));
+    } catch (error) {
+      showNotification('error', error instanceof Error ? error.message : tAssistant('ghostwriterInsertError'));
+    } finally {
+      onGhostwriterInsertHandled();
+    }
+  }, [
+    ghostwriterInsertRequest,
+    activeChapter,
+    onGhostwriterInsertHandled,
+    showNotification,
+    tAssistant,
+    updateChapterContent,
   ]);
 
   const lastActiveFocusBlockRef = useRef<HTMLElement | null>(null);

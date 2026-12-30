@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEpub } from '../../context/EpubContext';
-import type { SourceNavigationRequest, SourceRef } from '../../types/assistant';
+import type {
+  GhostwriterInsertInput,
+  GhostwriterInsertRequest,
+  SourceNavigationRequest,
+  SourceRef,
+} from '../../types/assistant';
 import { WysiwygEditor } from './WysiwygEditor';
 import { CharacterSheetPanel } from '../Characters/CharacterSheetPanel';
 import { CharacterDetailModal } from '../Characters/CharacterDetailModal';
@@ -28,7 +33,9 @@ export const EditorContainer: React.FC = () => {
   const [modalLocationId, setModalLocationId] = useState<string | null>(null);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const [assistantSourceRequest, setAssistantSourceRequest] = useState<SourceNavigationRequest | null>(null);
+  const [ghostwriterInsertRequest, setGhostwriterInsertRequest] = useState<GhostwriterInsertRequest | null>(null);
   const assistantRequestIdRef = useRef(0);
+  const ghostwriterRequestIdRef = useRef(0);
 
   useEffect(() => {
     if (isCharacterSidebarOpen || isLocationSidebarOpen || isCommentsSidebarOpen) {
@@ -64,6 +71,20 @@ export const EditorContainer: React.FC = () => {
     setAssistantSourceRequest(null);
   }, []);
 
+  const handleInsertGhostwriter = useCallback((input: GhostwriterInsertInput) => {
+    ghostwriterRequestIdRef.current += 1;
+    if (input.chapterId !== activeChapter?.id) setActiveChapterId(input.chapterId);
+    setGhostwriterInsertRequest({
+      ...input,
+      requestId: ghostwriterRequestIdRef.current,
+    });
+    setIsAssistantOpen(true);
+  }, [activeChapter?.id, setActiveChapterId]);
+
+  const handleGhostwriterInsertHandled = useCallback(() => {
+    setGhostwriterInsertRequest(null);
+  }, []);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', flex: 1, overflow: 'hidden' }}>
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
@@ -75,6 +96,8 @@ export const EditorContainer: React.FC = () => {
             onToggleAssistant={handleToggleAssistant}
             assistantSourceRequest={assistantSourceRequest}
             onAssistantSourceHandled={handleAssistantSourceHandled}
+            ghostwriterInsertRequest={ghostwriterInsertRequest}
+            onGhostwriterInsertHandled={handleGhostwriterInsertHandled}
           />
         </div>
 
@@ -99,6 +122,7 @@ export const EditorContainer: React.FC = () => {
             isOpen={isAssistantOpen}
             onClose={() => setIsAssistantOpen(false)}
             onNavigateSource={handleNavigateSource}
+            onInsertGhostwriter={handleInsertGhostwriter}
           />
         </React.Suspense>
       </div>

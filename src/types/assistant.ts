@@ -45,6 +45,29 @@ export interface AssistantSettings {
   localModelId: string;
 }
 
+export interface GhostwriterSettings {
+  version: 1;
+  enabled: boolean;
+  modelOptIn: boolean;
+}
+
+export interface GhostwriterMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+export type GhostwriterInsertMode = 'cursor' | 'append';
+
+export interface GhostwriterInsertInput {
+  chapterId: string;
+  text: string;
+  mode: GhostwriterInsertMode;
+}
+
+export interface GhostwriterInsertRequest extends GhostwriterInsertInput {
+  requestId: number;
+}
+
 export type AssistantSourceType = 'manuscript' | 'codex' | 'timeline';
 
 export interface SourceRef {

@@ -25,8 +25,8 @@ This handbook details how to navigate the studio, customize your writing environ
 
 ### Local-First Architecture & Optional AI
 * **Zero Telemetry**: Chronicle collects no metrics, has no trackers, and maintains no remote database.
-* **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search requires a separate explicit download of an on-device multilingual E5 model. Threads uses deterministic lexical signals, not a generative language-model review.
-* **No Cloud AI Provider in This Release**: The first semantic-model download contacts Hugging Face for model files only. Manuscript text is not included, and derived embeddings remain in local IndexedDB rather than project files or exports.
+* **Optional AI, Disabled by Default**: Deterministic editorial tools require no model. Semantic search and the local ghostwriter each require their own explicit feature and model opt-ins. Threads uses deterministic lexical signals, not a generative language-model review.
+* **No Cloud AI Provider in This Release**: Model downloads contact Hugging Face for model files only; manuscript text is not included in those requests. Semantic embeddings and ghostwriter generation remain on-device. Derived indexes, settings, and model caches stay in local storage rather than project files, WebDAV sync, or publication exports.
 * **No Cloud Lock-in**: Your work is saved in the open `.chronicle` format (a standard ZIP archive containing plain JSON and raw XHTML).
 * **Optional Private Sync**: Sync directly to your own self-hosted WebDAV server (Nextcloud, ownCloud, Fastmail) with end-to-end credential storage.
 
@@ -308,7 +308,17 @@ Semantic search is disabled until you choose **Download & enable semantic search
 
 Derived embeddings are stored separately in IndexedDB and are never included in `.chronicle` files or publication exports. **Delete model & local indexes** removes the downloaded model and derived indexes after confirmation; accepted codex entries are not removed.
 
-No cloud AI provider or generative ghostwriter is configured in this release. The provider contract requires capability and data-scope checks, and any future cloud request must have both explicit consent and an exactly acknowledged payload preview.
+### Local Ghostwriter
+The **Ghostwriter** tab is separately disabled by default. Enabling the tab does not download anything. Choose **Download & enable local ghostwriter** to opt in to the pinned `onnx-community/SmolLM2-135M-Instruct-ONNX` revision `b8a5c0f183b78c55955a5364f610c36668b5e681`, in q8 form at approximately 140 MB. The download request contains model/runtime files only, not your instruction or manuscript. Inference uses WebGPU when available and WASM otherwise.
+
+1. Enter an instruction and optionally include the current chapter as context. Chronicle uses at most the latest 12,000 context characters; you can exclude chapter context entirely.
+2. Open **Review exact local payload** and acknowledge the exact JSON message payload. Editing the instruction or context revokes that acknowledgment. Generation remains disabled until both the model opt-in and exact acknowledgment are present.
+3. Generate locally, then edit or clear the plain-text preview. Nothing is inserted automatically. Generated text is HTML-escaped when converted to editor paragraphs.
+4. Choose **Insert into chapter** explicitly. **After current paragraph** preserves a non-collapsed selection and inserts after the current block; **At chapter end** appends instead. Invalid or outside selections fall back to chapter end. Insertion uses the normal chapter-update action and never nests generated paragraphs inside an existing paragraph or comment highlight.
+
+Generation uses local files only and does not fetch model/runtime files during inference. **Disable ghostwriter** clears its separate settings and unloads the model; disabling all AI tools also resets it. **Delete local model** requires confirmation and removes only ghostwriter model/runtime cache data, not semantic-search indexes or manuscript content.
+
+No cloud AI provider is configured in this release. The provider contract requires capability and data-scope checks, and any future cloud request must have separate explicit consent and an exactly acknowledged payload preview.
 
 ---
 

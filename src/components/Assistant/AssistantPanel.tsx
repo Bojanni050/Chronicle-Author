@@ -7,6 +7,7 @@ import {
   FileSearch,
   GitBranch,
   Loader2,
+  PenLine,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -22,6 +23,7 @@ import type {
   AssistantSearchResult,
   AssistantSettings,
   CodexSuggestion,
+  GhostwriterInsertInput,
   ManuscriptSnapshot,
   SourceRef,
   StoryIssue,
@@ -57,15 +59,19 @@ import {
   CodexSuggestionReview,
 } from './CodexSuggestionReview';
 import { StoryThreadReview } from './StoryThreadReview';
+import { GhostwriterPanel } from './GhostwriterPanel';
+import { resetGhostwriterSettings } from '../../services/assistant/ghostwriterSettingsStorage';
+import { unloadLocalGhostwriterModel } from '../../services/assistant/localGhostwriterEngine';
 import './AssistantPanel.css';
 
 interface AssistantPanelProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigateSource: (source: SourceRef) => void;
+  onInsertGhostwriter: (input: GhostwriterInsertInput) => void;
 }
 
-type AssistantTab = 'search' | 'story' | 'threads' | 'codex';
+type AssistantTab = 'search' | 'story' | 'threads' | 'ghostwriter' | 'codex';
 
 interface AssistantInputRevision {
   bookKey: string;
@@ -107,6 +113,7 @@ const splitAliases = (value?: string) => (value || '')
 const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
   onClose,
   onNavigateSource,
+  onInsertGhostwriter,
 }) => {
   const {
     book,
@@ -226,6 +233,8 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
     threadRunRef.current += 1;
     searchAbortRef.current?.abort();
     modelAbortRef.current?.abort();
+    resetGhostwriterSettings();
+    await unloadLocalGhostwriterModel();
     await unloadLocalEmbeddingModel();
     persistSettings({ ...settings, enabled: false, semanticOptIn: false });
     snapshotRef.current = null;
@@ -622,6 +631,17 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'ghostwriter'}
+              className={activeTab === 'ghostwriter' ? 'active' : ''}
+              data-testid="ghostwriter-tab"
+              onClick={() => setActiveTab('ghostwriter')}
+            >
+              <PenLine size={14} />
+              <span>{t('ghostwriterTab')}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'codex'}
               className={activeTab === 'codex' ? 'active' : ''}
               onClick={() => setActiveTab('codex')}
@@ -862,6 +882,10 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
               </section>
             )}
 
+            {activeTab === 'ghostwriter' && (
+              <GhostwriterPanel onInsert={onInsertGhostwriter} />
+            )}
+
             {activeTab === 'codex' && (
               <section className="assistant-tab-section">
                 <div className="assistant-section-intro">
@@ -905,7 +929,18 @@ const AssistantPanelContent: React.FC<Omit<AssistantPanelProps, 'isOpen'>> = ({
   );
 };
 
-export const AssistantPanel: React.FC<AssistantPanelProps> = ({ isOpen, onClose, onNavigateSource }) => {
+export const AssistantPanel: React.FC<AssistantPanelProps> = ({
+  isOpen,
+  onClose,
+  onNavigateSource,
+  onInsertGhostwriter,
+}) => {
   if (!isOpen) return null;
-  return <AssistantPanelContent onClose={onClose} onNavigateSource={onNavigateSource} />;
+  return (
+    <AssistantPanelContent
+      onClose={onClose}
+      onNavigateSource={onNavigateSource}
+      onInsertGhostwriter={onInsertGhostwriter}
+    />
+  );
 };

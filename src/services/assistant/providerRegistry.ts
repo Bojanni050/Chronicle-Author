@@ -24,9 +24,20 @@ export const LOCAL_EMBEDDING_PROVIDER: AssistantProviderDescriptor = {
   enabledByDefault: false,
 };
 
+export const LOCAL_GHOSTWRITER_PROVIDER: AssistantProviderDescriptor = {
+  id: 'local-onnx-ghostwriter',
+  name: 'Local ONNX ghostwriter',
+  kind: 'local-onnx',
+  processingLocation: 'device',
+  capabilities: ['draft', 'rewrite'],
+  dataScopes: ['manuscript', 'query'],
+  enabledByDefault: false,
+};
+
 export const ASSISTANT_PROVIDER_REGISTRY: AssistantProviderDescriptor[] = [
   DETERMINISTIC_ASSISTANT_PROVIDER,
   LOCAL_EMBEDDING_PROVIDER,
+  LOCAL_GHOSTWRITER_PROVIDER,
 ];
 
 export function evaluateAssistantAccess(request: AssistantAccessRequest): AssistantAccessResult {
