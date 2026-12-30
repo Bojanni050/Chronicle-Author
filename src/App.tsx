@@ -18,6 +18,7 @@ const AssetManager = React.lazy(() => import('./components/Assets/AssetManager')
 const EpubInspector = React.lazy(() => import('./components/Inspector/EpubInspector').then(m => ({ default: m.EpubInspector })));
 const CastPresenceGrid = React.lazy(() => import('./components/CastPresence/CastPresenceGrid').then(m => ({ default: m.CastPresenceGrid })));
 const TimelineStudio = React.lazy(() => import('./components/Timeline/TimelineStudio').then(m => ({ default: m.TimelineStudio })));
+const MusicalStudio = React.lazy(() => import('./components/Musical/MusicalStudio').then(m => ({ default: m.MusicalStudio })));
 const CharacterStudio = React.lazy(() => import('./components/Characters/CharacterStudio').then(m => ({ default: m.CharacterStudio })));
 const LocationStudio = React.lazy(() => import('./components/Locations/LocationStudio').then(m => ({ default: m.LocationStudio })));
 
@@ -249,6 +250,7 @@ const AppContent: React.FC = () => {
                 {viewMode === 'locations' && <LocationStudio />}
                 {viewMode === 'cast-grid' && <CastPresenceGrid />}
                 {viewMode === 'timeline' && <TimelineStudio />}
+                {viewMode === 'musical' && <MusicalStudio />}
                 {viewMode === 'toc' && <TocManager />}
                 {viewMode === 'metadata' && <MetadataEditor />}
                 {viewMode === 'cover' && <CoverStudio />}

@@ -29,7 +29,9 @@ import {
   StorySnapshotData,
   SnapshotRestoreOptions,
   ProjectFolder,
+  MusicalProjectData,
 } from '../types/project';
+import { reconcileMusicalData } from '../services/musical/musicalModel';
 import { analyzeCastPresence, AnalysisProgress } from '../services/analysis/presenceAnalysisService';
 import {
   unwrapCommentHighlightInHtml,
@@ -356,6 +358,9 @@ interface EpubContextType {
   addLocationFeature: (locationId: string, name: string, category?: string) => void;
   removeLocationFeature: (locationId: string, featureId: string) => void;
 
+  musical: MusicalProjectData | null;
+  updateMusicalData: (data: MusicalProjectData | null) => void;
+
   timelines: StoryTimeline[];
   activeTimelineId: string | null;
   setActiveTimelineId: (id: string | null) => void;
@@ -453,7 +458,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     ['editor', 'reader', 'inspector'].includes(initialSettings.viewMode) ? initialSettings.viewMode : 'editor'
   );
   const [lastKnowledgeBaseView, setLastKnowledgeBaseView] = useState<AppViewMode>(() =>
-    ['timeline', 'cast-grid', 'characters', 'locations'].includes(initialSettings.viewMode) ? initialSettings.viewMode : 'cast-grid'
+    ['timeline', 'musical', 'cast-grid', 'characters', 'locations'].includes(initialSettings.viewMode) ? initialSettings.viewMode : 'cast-grid'
   );
   const [lastPublishView, setLastPublishView] = useState<AppViewMode>(() =>
     ['cover', 'styles', 'toc', 'metadata', 'assets'].includes(initialSettings.viewMode) ? initialSettings.viewMode : 'cover'
@@ -1051,7 +1056,7 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           if (typeof window !== 'undefined' && window.location && window.location.search) {
             const params = new URLSearchParams(window.location.search);
             const viewParam = params.get('view');
-            const validViews: AppViewMode[] = ['reader', 'editor', 'toc', 'metadata', 'cover', 'styles', 'assets', 'inspector', 'timeline', 'cast-grid', 'characters', 'locations'];
+            const validViews: AppViewMode[] = ['reader', 'editor', 'toc', 'metadata', 'cover', 'styles', 'assets', 'inspector', 'timeline', 'musical', 'cast-grid', 'characters', 'locations'];
             if (viewParam && validViews.includes(viewParam as AppViewMode)) {
               setViewModeState(viewParam as AppViewMode);
             }
@@ -4730,6 +4735,40 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     [setIsDirty]
   );
 
+  // Musical State & Actions (optional per manuscript; chapters remain the scene source)
+  const musical = useMemo(() => {
+    if (!book?.writerData?.musical) return null;
+    return reconcileMusicalData(book.writerData.musical, book.chapters);
+  }, [book]);
+
+  // Commit scene reconciliation for every chapter mutation path, including splits and folder deletion.
+  useEffect(() => {
+    const currentMusical = book?.writerData?.musical;
+    if (!book || !currentMusical) return;
+    const reconciled = reconcileMusicalData(currentMusical, book.chapters);
+    if (reconciled === currentMusical) return;
+    setBook(prev => {
+      if (!prev || prev.writerData?.musical !== currentMusical) return prev;
+      return {
+        ...prev,
+        writerData: { ...prev.writerData, musical: reconciled },
+      };
+    });
+  }, [book]);
+
+  const updateMusicalData = useCallback((data: MusicalProjectData | null) => {
+    setBook(prev => {
+      if (!prev) return null;
+      const nextMusical = data ? reconcileMusicalData(data, prev.chapters) : undefined;
+      if (prev.writerData?.musical === nextMusical) return prev;
+      return {
+        ...prev,
+        writerData: { ...prev.writerData, musical: nextMusical },
+      };
+    });
+    setIsDirty(true);
+  }, [setIsDirty]);
+
   // Timeline State & Actions
   const [activeTimelineId, setActiveTimelineId] = useState<string | null>(null);
 
@@ -5743,6 +5782,8 @@ export const EpubProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         toggleLocationFeature,
         addLocationFeature,
         removeLocationFeature,
+        musical,
+        updateMusicalData,
         timelines,
         activeTimelineId,
         setActiveTimelineId,

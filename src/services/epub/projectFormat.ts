@@ -19,7 +19,9 @@ import {
   AuthorComment,
   StorySnapshot,
   ProjectFolder,
+  MusicalProjectData,
 } from '../../types/project';
+import { normalizeMusicalData, reconcileMusicalData } from '../musical/musicalModel';
 import { wrapInXhtml, restoreAssetUrls } from './htmlUtils';
 import { normalizeBookIdentifier } from './epubExporter';
 
@@ -161,6 +163,10 @@ export async function saveChronicleProject(book: EpubBook): Promise<Blob> {
   writerFolder?.file('worldbuilding.json', JSON.stringify(writerData.worldbuilding || [], null, 2));
   writerFolder?.file('timelines.json', JSON.stringify(writerData.timelines || [], null, 2));
   writerFolder?.file('comments.json', JSON.stringify(writerData.comments || [], null, 2));
+  if (writerData.musical) {
+    const musical = reconcileMusicalData(writerData.musical, book.chapters);
+    writerFolder?.file('musical.json', JSON.stringify(musical, null, 2));
+  }
   writerFolder?.file(
     'notes.json',
     JSON.stringify(
@@ -395,8 +401,9 @@ export async function parseChronicleProject(
   const worldFile = zip.file('writer/worldbuilding.json');
   const notesFile = zip.file('writer/notes.json');
   const commentsFile = zip.file('writer/comments.json');
+  const musicalFile = zip.file('writer/musical.json');
 
-  if (charsFile || worldFile || notesFile || commentsFile || zip.file('writer/timelines.json') || zip.file('writer/locations.json')) {
+  if (charsFile || worldFile || notesFile || commentsFile || musicalFile || zip.file('writer/timelines.json') || zip.file('writer/locations.json')) {
     let normalizedChars: CharacterProfile[] = [];
     if (charsFile) {
       try {
@@ -557,12 +564,23 @@ export async function parseChronicleProject(
       }
     }
 
+    let normalizedMusical: MusicalProjectData | undefined;
+    if (musicalFile) {
+      try {
+        const rawMusical = JSON.parse(await musicalFile.async('string'));
+        normalizedMusical = normalizeMusicalData(rawMusical, chapters) || undefined;
+      } catch (err) {
+        console.warn('Failed to parse writer musical data:', err);
+      }
+    }
+
     writerData = {
       characters: normalizedChars,
       locations: normalizedLocations,
       worldbuilding: worldFile ? JSON.parse(await worldFile.async('string')) : [],
       timelines: normalizedTimelines,
       comments: normalizedComments,
+      musical: normalizedMusical,
     };
     if (notesFile) {
       const parsedNotes = JSON.parse(await notesFile.async('string'));

@@ -260,6 +260,32 @@ export interface SnapshotRestoreOptions {
   selectedCommentIds?: string[];
 }
 
+export interface MusicalAct {
+  id: string;
+  title: string;
+  order: number;
+}
+
+export interface MusicalScene {
+  id: string; // Shared with EpubChapter.id; scene text remains in the chapter editor
+  actId: string | null;
+}
+
+export interface MusicalNumber {
+  id: string;
+  title: string;
+  sceneId: string | null; // References MusicalScene.id / EpubChapter.id
+  order: number;
+}
+
+export interface MusicalProjectData {
+  version: 1;
+  enabled: boolean;
+  acts: MusicalAct[];
+  scenes: MusicalScene[];
+  numbers: MusicalNumber[];
+}
+
 export interface WriterProjectData {
   characters?: CharacterProfile[];
   locations?: LocationCodexEntry[];
@@ -271,6 +297,7 @@ export interface WriterProjectData {
   dailyWordGoal?: number;
   customNotes?: string;
   coverCustomized?: boolean;
+  musical?: MusicalProjectData;
 }
 
 export interface EpubBook {
@@ -307,6 +334,7 @@ export type AppViewMode =
   | 'assets'
   | 'inspector'
   | 'timeline'
+  | 'musical'
   | 'cast-grid'
   | 'characters'
   | 'locations';
@@ -316,6 +344,7 @@ export const PRIMARY_MODE_MAP: Record<AppViewMode, PrimaryAppMode> = {
   reader: 'write',
   inspector: 'write',
   timeline: 'knowledge-base',
+  musical: 'knowledge-base',
   'cast-grid': 'knowledge-base',
   characters: 'knowledge-base',
   locations: 'knowledge-base',

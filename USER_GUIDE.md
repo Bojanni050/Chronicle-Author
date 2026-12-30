@@ -18,6 +18,7 @@ This handbook details how to navigate the studio, customize your writing environ
 9. [Chapter 9: Publication & Multi-Format Export Hub](#chapter-9-publication--multi-format-export-hub)
 10. [Chapter 10: Keyboard Shortcuts & Power-User Workflows](#chapter-10-keyboard-shortcuts--power-user-workflows)
 11. [Chapter 11: Optional Editorial Desk](#chapter-11-optional-editorial-desk)
+12. [Chapter 12: Musical Studio Foundation](#chapter-12-musical-studio-foundation)
 
 ---
 
@@ -56,6 +57,7 @@ Chronicle consolidates the authoring journey into **3 Primary Workspaces**, each
   * **Inspector**: Deep EPUB package validator, manifest explorer, and spine hierarchy inspector.
 * **`🗺️ Knowledge Base` (Worldbuilding & Narrative Intelligence)**:
   * **Timeline**: Multi-strand chronological and manuscript-order narrative timeline plotting.
+  * **Musical**: Optional acts, existing chapters as scenes, and linked musical numbers.
   * **Presence Grid**: Chapter-by-chapter character presence density matrix and dialogue heatmaps.
   * **Characters**: Character dossiers, psychological traits, archetypes, and relationship maps.
   * **Locations**: Location Codex for world geography, sensory atmosphere notes, and scene settings.
@@ -337,6 +339,20 @@ The **Ghostwriter** tab is separately disabled by default. Enabling the tab down
 4. Choose **Insert into chapter** explicitly. **After current paragraph** preserves a non-collapsed selection and inserts after the current block; **At chapter end** appends instead. Invalid or outside selections fall back to chapter end. Insertion uses the normal chapter-update action and never nests generated paragraphs inside an existing paragraph or comment highlight.
 
 **Disable ghostwriter** clears its separate feature settings and generation state; disabling all AI tools also resets it. **Delete local model** requires confirmation and removes only local ghostwriter model/runtime cache data, not provider settings, semantic-search indexes, or manuscript content.
+
+---
+
+## Chapter 12: Musical Studio Foundation
+
+Open **Knowledge Base → Musical** to plan a musical without changing the manuscript's normal chapter editor. Musical mode is opt-in for each book; ordinary novels keep their existing views and file format.
+
+1. **Enable musical mode**. Chronicle creates a first act and registers the existing chapters as scenes. It does not copy or replace chapter text.
+2. **Organize acts**. Add and rename acts, then use each scene's act selector to assign it. Deleting an act keeps its scenes and numbers but marks the scenes as unassigned.
+3. **Open a scene**. Use the pencil button beside a chapter to jump directly to that chapter in the normal editor.
+4. **Add musical numbers**. Give a number a title and optionally link it to a scene. Its act badge follows the scene's assignment. If a linked chapter is deleted, the number is preserved but becomes unassigned.
+5. **Turn musical mode off and on again** without losing acts, scene assignments, or numbers.
+
+New chapters appear as unassigned scenes automatically. When you save a `.chronicle` project, musical data is stored in `writer/musical.json`; older projects without this optional file continue to load unchanged. Lyrics, character/cue links, and libretto or cue-sheet exports are later increments and are not part of this foundation.
 
 ---
 

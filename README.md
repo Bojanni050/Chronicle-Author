@@ -88,6 +88,12 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
   <img src="docs/assets/screenshot-timeline.png" alt="Chronicle Timeline Studio" width="85%" style="border-radius: 10px; margin: 1rem 0;" />
 </div>
 
+### 🎼 Musical Studio Foundation
+* **Opt-In Musical Mode**: Enable musical planning per manuscript without changing ordinary novels or existing default views.
+* **Acts & Chapter Scenes**: Organize acts and assign existing chapters as scenes; chapter text stays in the normal editor and is never duplicated.
+* **Musical Numbers**: Name songs or other numbers and link each one to a scene. Deleting a scene detaches its numbers instead of deleting their work.
+* **Open Project Persistence**: Optional musical data round-trips through `writer/musical.json` inside `.chronicle`; older projects without that file remain unchanged.
+
 ### 📖 Deep Worldbuilding Codex
 * **Character Dossiers**: Document archetypes, character arcs, physical appearances, psychological traits, and backstory secrets.
 * **Sensory Location Dossiers**: Capture sight, sound, smell, weather, history, hazards, and connected characters for every setting.
@@ -108,7 +114,7 @@ Writing a novel shouldn't require juggling four separate paid subscriptions. **C
 * **Print PDF**: Automated book formatting with mirror margins, running headers, drop caps, Roman numeral front matter, and proper chapter page breaks.
 * **Standard EPUB 3**: Valid, reflowable EPUB files verified for Amazon Kobo, Kindle, and Apple Books.
 * **Shunn Manuscript Format (DOCX)**: Formats your manuscript strictly according to the industry-standard William Shunn format for literary agent and editor submissions.
-* **Chronicle Project (`.chronicle`)**: Comprehensive project backup preserving all drafts, codex dossiers, timelines, covers, and author comments in an open ZIP package.
+* **Chronicle Project (`.chronicle`)**: Comprehensive project backup preserving all drafts, codex dossiers, timelines, musical acts/scenes/numbers, covers, and author comments in an open ZIP package.
 
 ---
 
@@ -220,11 +226,13 @@ Chronicle/
 │   │   ├── Editor/           # Distraction-free chapter binder & WYSIWYG editor
 │   │   ├── Export/           # PDF, EPUB 3, and Shunn manuscript exporters
 │   │   ├── Locations/        # Worldbuilding location dossiers & atmosphere
+│   │   ├── Musical/          # Musical acts, chapter scenes & linked numbers
 │   │   ├── Reader/           # Reader simulation view
 │   │   ├── Timeline/         # Narrative timeline studio & collision plotter
 │   │   └── TTS/              # Kokoro AI neural audio proofreader
 │   ├── services/
 │   │   ├── assistant/        # Source indexing, Story Check, search, ghostwriter & provider contracts
+│   │   ├── musical/          # Musical model, validation & chapter-scene reconciliation
 │   │   └── ...               # Parsers, exporters, WebDAV and other business logic
 │   └── themes/               # Signature ModernX and Luminous Glass themes
 ├── src-tauri/                # Tauri 2 (Rust) native desktop wrapper
@@ -249,8 +257,11 @@ my-novel.chronicle (ZIP)
 ├── spine.json                # Linear reading order
 ├── chapters/                 # Individual chapter files in structured JSON
 ├── writer/                   # Worldbuilding codex, timelines, characters, comments
+│   └── musical.json          # Optional musical acts, chapter scenes & numbers
 └── assets/                   # Book cover, character portraits, and inline images
 ```
+
+Musical data is optional and is written only when present, including while the mode is off so your work remains preserved. Projects without `writer/musical.json` load unchanged.
 
 ---
 
